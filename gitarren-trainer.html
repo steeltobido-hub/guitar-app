@@ -42,6 +42,10 @@ h2{font-size:clamp(30px,4.5vw,42px)}
 .side{background:var(--lane);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;place-items:center;text-align:center;min-height:120px}
 .side .tn{font-size:34px}
 .side .fb{max-width:200px;margin:6px auto 0}
+.ni span{display:block}.ni b{color:var(--ink)}
+@media(min-width:700px){.stagearea.notes{grid-template-columns:minmax(0,1fr) 130px}}
+@media(max-width:699px){.stagearea.notes .side{min-height:0;padding:6px 12px}.stagearea.notes .side>div{display:flex;gap:14px;align-items:center;justify-content:center}
+  .stagearea.notes .ni span{display:inline}.stagearea.notes .ni span+span::before{content:' · '}}
 .fb{width:100%;max-width:260px;height:auto;display:block;color:var(--ink)}
 /* Anschlag-Muster */
 .strum{margin-top:12px}
@@ -424,7 +428,7 @@ function chordMarks(c){const m={dots:[],open:[],mute:[]};CH[c].forEach((f,s)=>{i
 function noteMarks(list){const m={dots:[],open:[]},seen=new Set;list.forEach(n=>{const k=n.s+':'+n.f;if(seen.has(k))return;seen.add(k);if(n.f===0)m.open.push(n.s);else m.dots.push({s:n.s,f:n.f,fg:Math.min(4,n.f)})});return m}
 function renderSide(){const it=run&&run.kind==='play'&&run.mode==='wait'?items[run.idx]:items.find(i=>!i.st)||items[0];if(!it){$('side').innerHTML='';return}
   $('side').innerHTML=it.k==='c'?`<div><div class="tn">${it.c}</div>${fretSvg(chordMarks(it.c),'Griffbild '+it.c)}</div>`:
-    `<div><div class="tn" style="color:${SC[it.s]}">${nameOf(it.m)}</div><div class="sub">${SN[it.s]}-Saite · ${it.f?it.f+'. Bund · '+FN[Math.min(4,it.f)]:'leer'}</div>${fretSvg(noteMarks([it]),'Griffbild '+nameOf(it.m))}</div>`}
+    `<div><div class="tn" style="color:${SC[it.s]}">${nameOf(it.m)}</div><div class="sub ni"><span>${SN[it.s]}-Saite</span><span>${it.f?it.f+'. Bund':'leer'}</span>${it.f?`<span><b>${FN[Math.min(4,it.f)]}</b></span>`:''}</div></div>`}
 
 /* ---------- Anschlag-Muster ---------- */
 function strumHTML(p,wait){return `<div class="strum"><div class="sl">Anschlag pro Akkord${wait?' <span>· im Warte-Modus reicht einmal ↓</span>':''}</div><div class="sg">${[...p].map((c,i)=>
@@ -499,7 +503,7 @@ function renderList(){const g={};LESSONS.forEach((l,i)=>(g[l.stage]??=[]).push([
 function renderBest(){const p=store.progress[LESSONS[cur].id];$('best').textContent=p?`Bestwert ${p.best} %`:'Noch nicht gespielt'}
 function setBpm(v){bpm=Math.max(40,Math.min(160,Math.round(v)));$('bpmv').textContent=bpm;store.bpm[LESSONS[cur].id]=bpm;save()}
 function renderMode(){[...$('mode').children].forEach(b=>b.classList.toggle('on',b.dataset.v===S.mode));$('bpmbox').style.opacity=S.mode==='tempo'?1:0.5;renderStrum()}
-function select(i){stopRun();cur=i;store.last=i;const l=LESSONS[i];items=parse(l.seq);setBpm(store.bpm[l.id]||l.bpm);
+function select(i){stopRun();cur=i;store.last=i;const l=LESSONS[i];items=parse(l.seq);document.querySelector('.stagearea').classList.toggle('notes',!items.some(x=>x.k==='c'));setBpm(store.bpm[l.id]||l.bpm);
   $('lt').textContent=l.title;$('tip').textContent=l.tip;renderList();renderBest();renderSide();renderStrum();$('results').classList.remove('show');setBig('Bereit','');save()}
 const msg=t=>$('msg').textContent=t;
 $('list').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(game)gameEnd();select(+b.dataset.i)};
