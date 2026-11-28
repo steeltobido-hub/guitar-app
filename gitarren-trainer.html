@@ -57,16 +57,18 @@ h2{font-size:clamp(30px,4.5vw,42px)}
 .sc.now{background:var(--warn);border-color:var(--warn)}.sc.now b,.sc.now small{color:#000;opacity:1}
 /* Spielmodus-Overlay */
 .b.game{border-color:var(--blue);color:var(--blue)}
-#ov{position:fixed;inset:0;z-index:25;background:rgba(10,12,18,.6);display:grid;place-items:center;padding:16px}
+#ov{position:fixed;inset:0;z-index:25;background:rgba(10,12,18,.6);display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;overscroll-behavior:contain}
 #ov[hidden]{display:none}
-.ovb{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(16px,4vw,26px);width:min(680px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.ovb{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(16px,4vw,26px);width:min(680px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 #ovc{overflow-y:auto;min-height:0;flex:0 1 auto}
 .ovk{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .ovh{font-size:clamp(34px,8vw,50px);margin:4px 0 6px}.ovh.ok{color:var(--ok)}.ovh.bad{color:var(--warn)}
 .ovb p{margin:6px 0}
 .ovs{font:700 44px/1 "Barlow Condensed",Inter,sans-serif;margin:8px 0}.ovs .stars{font-size:30px}
 .ovbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:16px 0 12px}.ovbar i{display:block;height:100%;width:0;background:var(--blue)}
-.ovbtns{display:flex;gap:8px;flex-wrap:wrap}
+.ovbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:none}
+.ovbar{flex:none}
+#ovst{font-size:14px;font-weight:600;color:var(--mute)}
 .grips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
 .grips figure{margin:0;background:var(--card);border-radius:12px;padding:8px 10px}
 .grips figure b{font:700 28px/1 "Barlow Condensed",Inter,sans-serif}
@@ -132,7 +134,7 @@ body.focus .side{min-height:0;padding:6px}
   body.focus .stagearea{min-height:150px;grid-template-rows:minmax(130px,1fr)}body.focus h2{min-height:44px}
   body.focus .b{min-height:40px;padding:0 12px}body.focus .b.main{padding:0 18px}body.focus .seg button{min-height:40px}body.focus .bpmv{font-size:26px}
   body.focus .display{gap:10px}body.focus .msg{margin:2px 0 0;min-height:0}
-  #ov{padding:8px}.ovb{max-height:calc(100dvh - 16px);width:min(900px,100%);padding:12px 16px}
+  #ov{padding:8px}.ovb{width:min(900px,100%);padding:12px 16px}
   #ovc:has(.ovp){display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:16px;overflow:hidden;flex:1 1 auto}
   .ova,.ovp{overflow-y:auto;min-height:0}.ovh{font-size:30px}.ovb p{font-size:14px}.ovs{font-size:34px}
   .ovp .grips{grid-template-columns:repeat(auto-fit,minmax(105px,1fr));margin-top:0}.grips figure b{font-size:22px}.grips figcaption{font-size:12px}
@@ -217,7 +219,7 @@ body.focus.running #mode,body.focus.running #listen,body.focus.running #game{dis
 </div></section></main></div>
 
 <div id="ov" hidden><div class="ovb" role="dialog" aria-modal="true"><div id="ovc"></div><div class="ovbar"><i id="ovt"></i></div>
-  <div class="ovbtns"><button class="b main" id="ovgo">Los</button><button class="b" id="ovpause">Pause</button><button class="b" id="ovend">Spiel beenden</button></div></div></div>
+  <div class="ovbtns"><button class="b main" id="ovgo">Los</button><button class="b" id="ovpause">Pause</button><button class="b" id="ovend">Spiel beenden</button><span id="ovst" aria-live="polite"></span></div></div></div>
 <button class="b" id="fsx" aria-label="Vollbild beenden">✕</button>
 <span id="probe" style="display:none"></span>
 <script>
@@ -442,7 +444,7 @@ function strumTick(cb){if(!LESSONS[cur].strum)return;let k=-1;
 /* ---------- Spielmodus ---------- */
 let game=null,ovTimer=null,ovGo=null,ovLabel='';
 function overlay(html,label,secs,go){$('ovc').innerHTML=html;ovLabel=label;ovGo=go;$('ov').hidden=false;clearInterval(ovTimer);ovTimer=null;
-  $('ovgo').textContent=label;$('ovt').style.width='0';$('ovpause').style.display=secs?'':'none';$('ovt').parentNode.style.visibility=secs?'':'hidden';
+  $('ovgo').textContent=label;$('ovt').style.width='0';$('ovst').textContent=secs?'Tippe ins Fenster zum Pausieren':'';$('ovpause').style.display=secs?'':'none';$('ovt').parentNode.style.visibility=secs?'':'hidden';
   if(secs){const t0=performance.now();ovTimer=setInterval(()=>{const p=(performance.now()-t0)/(secs*1000);$('ovt').style.width=Math.min(100,p*100)+'%';
     $('ovgo').textContent=label+' ('+Math.max(1,Math.ceil(secs*(1-p)))+')';if(p>=1)ovFire()},100)}
   $('ovgo').focus()}
@@ -471,7 +473,9 @@ function gameAfter(sc,st,r){const pass=sc>=85,last=cur>=LESSONS.length-1,stars=`
     if(S.mode==='tempo'&&game.fails>=2&&bpm>45){setBpm(bpm-5);game.fails=0;tip=`Ab 85 % geht es weiter. Tempo auf <b>${bpm} BPM</b> gesenkt.`}
     h+=`<p>${tip}</p>`;overlay(h,'Nochmal',5,()=>startRun('play'))}}
 $('ovgo').onclick=ovFire;
-$('ovpause').onclick=()=>{clearInterval(ovTimer);ovTimer=null;$('ovgo').textContent=ovLabel;$('ovpause').style.display='none';$('ovt').style.width='0'};
+function ovPause(){if(!ovTimer)return;clearInterval(ovTimer);ovTimer=null;$('ovgo').textContent=ovLabel;$('ovpause').style.display='none';$('ovt').style.width='0';$('ovst').textContent='⏸ Pausiert, tippe auf „'+ovLabel+'“, wenn du bereit bist'}
+$('ovpause').onclick=ovPause;
+['pointerdown','touchstart','wheel'].forEach(ev=>$('ovc').addEventListener(ev,ovPause,{passive:true}));$('ovc').addEventListener('scroll',ovPause,{capture:true,passive:true});
 $('ovend').onclick=gameEnd;
 $('game').onclick=()=>{if(game)gameEnd();else gameStart()};
 
