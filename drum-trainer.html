@@ -65,7 +65,9 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
 #pads{display:none;margin-top:12px;gap:8px;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(110px,1fr);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #pads.show{display:grid}
 .pad{position:relative;border:0;border-radius:18px;color:#fff;touch-action:none;-webkit-tap-highlight-color:transparent;display:grid;place-items:center;text-align:center;cursor:pointer;
-  font:700 30px/1 "Barlow Condensed",Inter,sans-serif;transition:transform .06s,filter .06s;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+  font:700 30px/1 "Barlow Condensed",Inter,sans-serif;transition:transform .12s,filter .12s;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.pad.hit{transition:none}
+#padlat{font-size:13px;color:var(--mute);display:block;margin-top:4px}
 .pad small{display:block;font:600 12px/1.3 Inter,sans-serif;opacity:.85;margin-top:4px}
 .pad.v-S{background:var(--red)}.pad.v-H{background:#b7791f}.pad.v-K{background:#3a3f4b;grid-column:1/-1}
 .pad.v-L{background:#2f6bff}.pad.v-R{background:#13a89e}
@@ -169,7 +171,7 @@ body.focus #grid.multi{gap:8px}body.focus #grid.multi .c{height:clamp(26px,4.2vh
           <div style="margin-top:10px"><label for="sens">Empfindlichkeit</label><input type="range" id="sens" min="0" max="100"></div>
         </div>
         <div id="midibox" style="display:none"><button class="b" id="midibtn">MIDI verbinden</button> <span class="note" id="midist"></span></div>
-        <div id="padbox"><label><input type="checkbox" id="padsnd"> Pads spielen Sounds</label> <label><input type="checkbox" id="padglow"> Fällige Trommel leuchtet auf</label></div>
+        <div id="padbox"><label><input type="checkbox" id="padsnd"> Pads spielen Sounds</label> <label><input type="checkbox" id="padglow"> Fällige Trommel leuchtet auf</label> <label id="padvibl"><input type="checkbox" id="padvib"> Vibrieren beim Tippen</label><span id="padlat"></span></div>
         <div><label for="cvol">Klick-Lautstärke (ganz links = nur Lichtpunkt)</label><input type="range" id="cvol" min="0" max="100"></div>
         <div><label>Einmessen (Verzögerung von Lautsprecher und Mikro ausgleichen)</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" id="calA">Automatisch (Handy-Lautsprecher)</button><button class="b" id="calT">Mitklopfen (8 Klicks)</button></div>
@@ -202,7 +204,7 @@ body.focus #grid.multi{gap:8px}body.focus #grid.multi .c{height:clamp(26px,4.2vh
 {
 const probe=document.getElementById('probe');
 const LS='drumtrainer.v1';
-let store={settings:{sens:50,clickVol:0.6,input:'mic',lat:{mic:0,midi:0,tap:0},clickPeak:0,calVol:0.6,autoUp:false,padSound:true,padGlow:true},progress:{},custom:null,last:0,bpm:{}};
+let store={settings:{sens:50,clickVol:0.6,input:'mic',lat:{mic:0,midi:0,tap:0},clickPeak:0,calVol:0.6,autoUp:false,padSound:true,padGlow:true,padVib:true},progress:{},custom:null,last:0,bpm:{}};
 try{const s=JSON.parse(localStorage.getItem(LS));if(s){store={...store,...s,settings:{...store.settings,...(s.settings||{}),lat:{...store.settings.lat,...((s.settings||{}).lat||{})}}}}}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
 const S=store.settings;
@@ -232,6 +234,7 @@ let cur=Math.min(store.last||0,L.length-1), bpm=70, run=null, colEls=[], lastRes
 let ctx=null,master=null,noiseBuf=null;
 function ac(){
   if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);
+    try{const ks=ctx.createConstantSource();ks.offset.value=0;ks.connect(ctx.destination);ks.start()}catch(e){}
     noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   if(ctx.state!=='running')ctx.resume();return ctx}
 function env(g,t,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+dec)}
@@ -302,7 +305,9 @@ function renderPads(){$('grid').classList.toggle('multi',L[cur].bars>1);const se
 function padSound(v){if(!ctx)return;const t=ctx.currentTime;if(v==='L'||v==='R')VOICE.hand(t,v,false);else VOICE[v](t,null,false)}
 const padT={};function padFlash(v){const p=padEl(v);if(!p)return;p.classList.add('hit');clearTimeout(padT[v]);padT[v]=setTimeout(()=>p.classList.remove('hit'),90)}
 const rateT={};function padRate(v,r){const p=v&&padEl(v);if(!p)return;p.classList.remove('rp','rg','ro','rx');p.classList.add('r'+r);clearTimeout(rateT[v]);rateT[v]=setTimeout(()=>p.classList.remove('r'+r),260)}
-function padTap(v,ts){ac();if(S.padSound)padSound(v);padFlash(v);hit('tap',evTime(ts),v,1)}
+function padTap(v,ts){ac();if(S.padSound)padSound(v);if(S.padVib&&navigator.vibrate)try{navigator.vibrate(12)}catch(e){}padFlash(v);hit('tap',evTime(ts),v,1);showLat()}
+let latShown=false;function showLat(){if(latShown||!ctx||ctx.state!=='running')return;const ms=Math.round(((ctx.baseLatency||0)+(ctx.outputLatency||0))*1000);if(!ms)return;latShown=true;
+  $('padlat').textContent=`Ton-Verzögerung dieses Geräts: ca. ${ms} ms`+(ms>60?' · mit Kabel-Kopfhörern oder Handy-Lautsprecher oft weniger, Bluetooth ist deutlich langsamer':'')}
 function padDue(s){if(!$('pads').classList.contains('show'))return;const due=new Set();if(S.padGlow&&s!=null)run.l.rows.forEach(r=>{const c=r.p[s];if(c&&c!=='-')due.add(r.v==='hand'?c:r.v)});
   $('pads').querySelectorAll('.pad').forEach(p=>p.classList.toggle('due',due.has(p.dataset.v)))}
 function markStep(s,r){(colEls[s]||[]).forEach(el=>{el.classList.remove('rp','rg','ro','rm');el.classList.add('r'+r)})}
@@ -475,10 +480,12 @@ let rs=0;$('reset').onclick=()=>{if(!rs){rs=1;$('reset').textContent='Wirklich l
   store.progress={};save();renderList();renderBest();rs=0;$('reset').textContent='Gelöscht'};
 $('pads').addEventListener('pointerdown',e=>{const p=e.target.closest('.pad');if(!p)return;e.preventDefault();padTap(p.dataset.v,e.timeStamp)});
 $('pads').addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('pointerdown',()=>{if(S.input==='tap')ac()},{once:true,capture:true});
 document.addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT')return;const hand=padSet()[0]==='L',km=hand?{KeyF:'L',KeyJ:'R'}:{KeyF:'S',KeyJ:'H',Space:'K'};
   if(!(e.code in km)&&e.code!=='Space')return;if(!ctx)return;e.preventDefault();const v=km[e.code];
   if(v&&S.input==='tap')padTap(v,e.timeStamp);else hit('tap',evTime(e.timeStamp),v||null,1)});
 $('padsnd').checked=!!S.padSound;$('padsnd').onchange=e=>{S.padSound=e.target.checked;save()};
+$('padvib').checked=!!S.padVib;$('padvib').onchange=e=>{S.padVib=e.target.checked;save()};if(!navigator.vibrate)$('padvibl').style.display='none';
 $('padglow').checked=!!S.padGlow;$('padglow').onchange=e=>{S.padGlow=e.target.checked;save()};
 (function meter(){if(mic){const db=v=>Math.max(0,Math.min(1,(20*Math.log10(v+1e-6)+60)/60));$('mi').style.width=(db(meterPeak)*100)+'%';$('mt').style.left=(db(curThr||thrSens())*100)+'%';meterPeak*=0.8}
   else $('mt').style.left=(Math.max(0,Math.min(1,(20*Math.log10(thrSens())+60)/60))*100)+'%';requestAnimationFrame(meter)})();
