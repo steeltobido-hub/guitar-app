@@ -62,8 +62,17 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
 .big{font-size:clamp(40px,8vw,60px)}
 .big.p{color:var(--p)}.big.g{color:var(--g)}.big.o{color:var(--o)}.big.x{color:var(--m)}
 .sub{color:var(--mute);font-size:15px}
-#pad{display:none;margin-top:12px;width:100%;height:120px;border-radius:16px;border:2px dashed var(--line);background:var(--bg);color:var(--mute);font-size:18px;touch-action:manipulation}
-#pad.show{display:block}
+#pads{display:none;margin-top:12px;gap:8px;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(110px,1fr);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pads.show{display:grid}
+.pad{position:relative;border:0;border-radius:18px;color:#fff;touch-action:none;-webkit-tap-highlight-color:transparent;display:grid;place-items:center;text-align:center;cursor:pointer;
+  font:700 30px/1 "Barlow Condensed",Inter,sans-serif;transition:transform .06s,filter .06s;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.pad small{display:block;font:600 12px/1.3 Inter,sans-serif;opacity:.85;margin-top:4px}
+.pad.v-S{background:var(--red)}.pad.v-H{background:#b7791f}.pad.v-K{background:#3a3f4b;grid-column:1/-1}
+.pad.v-L{background:#2f6bff}.pad.v-R{background:#13a89e}
+.pad.hit{transform:scale(.96);filter:brightness(1.3)}
+.pad.due::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 5px var(--o)}
+.pad.rp{outline:4px solid var(--p);outline-offset:2px}.pad.rg{outline:4px solid var(--g);outline-offset:2px}.pad.ro{outline:4px solid var(--o);outline-offset:2px}.pad.rx{outline:4px dashed var(--m);outline-offset:2px}
+@media(orientation:landscape) and (max-height:520px){#pads.kit{grid-template-columns:1fr 1fr 1fr}#pads.kit .v-K{grid-column:auto;order:2}#pads.kit .v-H{order:3}}
 .flash{background:var(--o)!important;color:#000!important}
 #results{display:none;margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
 #results.show{display:block}
@@ -103,7 +112,17 @@ body.focus .row{grid-template-columns:40px repeat(var(--n),minmax(0,1fr))}
 body.focus .c{height:clamp(36px,8vh,64px);font-size:clamp(15px,2.6vh,22px)}
 body.focus .cnt .c,body.focus .accr .c{height:22px;font-size:13px}
 body.focus .lab{font-size:14px}
-body.focus #pad.show{flex:1 0 120px;height:auto}
+body.focus .card>*{flex-shrink:0}
+body.focus .rangew{display:none}body.focus .transport{gap:8px}
+@media(max-height:380px){body.focus h2{display:none}body.focus #grid{margin:4px 56px 2px 0!important}}
+body.focus .display{margin-top:10px;min-height:56px}
+body.focus #pads.show{flex:1 0 150px;grid-auto-rows:1fr}
+body.focus #grid.multi{gap:8px}body.focus #grid.multi .c{height:clamp(26px,4.2vh,40px)}
+@media(max-height:520px){body.focus .c,body.focus #grid.multi .c{height:clamp(20px,6.5vh,26px);font-size:14px}body.focus .cnt .c,body.focus .accr .c{height:16px;font-size:12px}
+  body.focus .display .sub{display:none}body.focus .display{min-height:0;gap:10px}body.focus .dot{width:20px;height:20px}body.focus .big{font-size:30px}
+  body.focus #pads.show{flex:1 0 110px;margin-top:8px}body.focus .pad{font-size:26px}
+  body.focus #grid{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}body.focus .bl{font-size:11px;line-height:1.2}
+  body.focus .bar+.bar .row{grid-template-columns:repeat(var(--n),minmax(0,1fr))}body.focus .bar+.bar .lab,body.focus .bar+.bar .row>span:first-child{display:none}}
 @media(max-height:520px){body.focus h2{font-size:20px}body.focus #grid{margin:8px 0 2px;gap:8px}
   body.focus .transport{margin-top:8px;gap:8px}body.focus .display{margin-top:6px;min-height:0}body.focus .big{font-size:34px}body.focus .rangew{display:none}}
 </style>
@@ -126,7 +145,7 @@ body.focus #pad.show{flex:1 0 120px;height:auto}
         <button class="b" id="fs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Vollbild</button>
       </div>
       <div class="display"><div class="dot" id="dot"></div><div><div class="big" id="big">Bereit</div><div class="sub" id="sub">Erst vorhören, dann „Los“: 1 Takt Einzähler, dann 4 Takte spielen.</div></div></div>
-      <button id="pad">Hier tippen (oder Leertaste)</button>
+      <div id="pads" aria-label="Drum-Pads"></div>
       <p class="msg" id="msg"></p>
       <div id="results">
         <div class="score"><span class="big" id="rs"></span><span class="stars" id="rst" style="font-size:26px"></span></div>
@@ -143,13 +162,14 @@ body.focus #pad.show{flex:1 0 120px;height:auto}
       <summary>Eingabe &amp; Einmessen</summary>
       <div class="set">
         <div><label>Worauf spielst du?</label>
-          <div class="seg" id="inp"><button data-v="mic">Mikro (Topf, Pad, Set)</button><button data-v="tap">Tippen (Bildschirm/Leertaste)</button><button data-v="midi">E-Drum (MIDI)</button></div></div>
+          <div class="seg" id="inp"><button data-v="mic">Mikro (Topf, Pad, Set)</button><button data-v="tap">Finger-Drums (Bildschirm/Tastatur)</button><button data-v="midi">E-Drum (MIDI)</button></div></div>
         <div id="micbox">
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="b" id="micbtn">Mikro aktivieren</button><span class="note" id="micst">Mikro aus</span></div>
           <div style="margin-top:10px"><label>Pegel (rote Linie = ab hier zählt ein Schlag)</label><div class="meter"><i id="mi"></i><u id="mt"></u></div></div>
           <div style="margin-top:10px"><label for="sens">Empfindlichkeit</label><input type="range" id="sens" min="0" max="100"></div>
         </div>
         <div id="midibox" style="display:none"><button class="b" id="midibtn">MIDI verbinden</button> <span class="note" id="midist"></span></div>
+        <div id="padbox"><label><input type="checkbox" id="padsnd"> Pads spielen Sounds</label> <label><input type="checkbox" id="padglow"> Fällige Trommel leuchtet auf</label></div>
         <div><label for="cvol">Klick-Lautstärke (ganz links = nur Lichtpunkt)</label><input type="range" id="cvol" min="0" max="100"></div>
         <div><label>Einmessen (Verzögerung von Lautsprecher und Mikro ausgleichen)</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" id="calA">Automatisch (Handy-Lautsprecher)</button><button class="b" id="calT">Mitklopfen (8 Klicks)</button></div>
@@ -168,6 +188,7 @@ body.focus #pad.show{flex:1 0 120px;height:auto}
         <li>Kopfhörer sind am besten: Dann hört das Mikro nur dich und nicht den Klick.</li>
         <li>Bei Grooves mit nur einem Topf: rechte Hand = Hi-Hat (Topfrand), linke Hand = Snare (Topfmitte), Fuß = Kick (auf den Boden). Das Mikro wertet nur das Timing aus, nicht welche Trommel.</li>
         <li>Mit E-Drums (MIDI, am Laptop in Chrome) prüft die App auch, ob du die richtige Trommel triffst.</li>
+        <li><b>Finger-Drums</b> für unterwegs: Bei Hände-Übungen gibt es zwei Pads, L und R, und die App prüft die richtige Hand (wichtig beim Paradiddle). Bei Grooves spielst du Snare, Hi-Hat und Bassdrum und triffst am besten mit beiden Daumen: rechts die Hi-Hat, links Snare und Bassdrum. Am Laptop: F = Snare bzw. links, J = Hi-Hat bzw. rechts, Leertaste = Bassdrum. Mit Kopfhörern hörst du Klick und Pads am besten.</li>
         <li>Faustregel: Erst ab 85 % schneller werden. Lieber langsam und sauber als schnell und wackelig.</li>
         <li>Farben: <span class="k" style="background:var(--p)"></span>perfekt (±25 ms) <span class="k" style="background:var(--g)"></span>gut (±50 ms) <span class="k" style="background:var(--o)"></span>knapp <span class="k" style="background:var(--m)"></span>verpasst</li>
       </ul>
@@ -181,7 +202,7 @@ body.focus #pad.show{flex:1 0 120px;height:auto}
 {
 const probe=document.getElementById('probe');
 const LS='drumtrainer.v1';
-let store={settings:{sens:50,clickVol:0.6,input:'mic',lat:{mic:0,midi:0,tap:0},clickPeak:0,calVol:0.6,autoUp:false},progress:{},custom:null,last:0,bpm:{}};
+let store={settings:{sens:50,clickVol:0.6,input:'mic',lat:{mic:0,midi:0,tap:0},clickPeak:0,calVol:0.6,autoUp:false,padSound:true,padGlow:true},progress:{},custom:null,last:0,bpm:{}};
 try{const s=JSON.parse(localStorage.getItem(LS));if(s){store={...store,...s,settings:{...store.settings,...(s.settings||{}),lat:{...store.settings.lat,...((s.settings||{}).lat||{})}}}}}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
 const S=store.settings;
@@ -258,20 +279,32 @@ function onMidi(e){const d=e.data;if((d[0]&0xF0)===0x90&&d[2]>0)hit('midi',evTim
 
 /* ---------- Treffer ---------- */
 function hit(src,tRaw,voice,amp){
-  flashPad();if(!run)return;
+  if(!run)return;
   if(run.mode==='auto'||run.mode==='tapcal'){run.cal.push({src,t:tRaw,amp});return}
   if(run.mode!=='play')return;
   const t=tRaw-(S.lat[src]||0);
   if(t<run.start-run.win||t>run.end+run.win)return;
   let best=null,bd=1e9;
   for(const g of run.targets){if(g.m)continue;if(run.byVoice&&voice&&g.v&&g.v!==voice)continue;const d=Math.abs(t-g.t);if(d<bd){bd=d;best=g}}
-  if(best&&bd<=run.win){const dev=t-best.t,ad=Math.abs(dev);best.m=true;best.dev=dev;best.r=ad<=0.025?'p':ad<=0.05?'g':'o';markStep(best.s,best.r);live(dev,best.r)}
-  else{run.extras++;live(null,'x')}}
+  if(best&&bd<=run.win){const dev=t-best.t,ad=Math.abs(dev);best.m=true;best.dev=dev;best.r=ad<=0.025?'p':ad<=0.05?'g':'o';markStep(best.s,best.r);live(dev,best.r);if(src==='tap')padRate(voice,best.r)}
+  else{run.extras++;if(src==='tap')padRate(voice,'x');let near=null;if(run.byVoice&&voice)for(const g of run.targets)if(!g.m&&g.v&&Math.abs(t-g.t)<=run.win){near=g;break}
+    if(near){$('big').className='big x';$('big').textContent='Falsch';$('sub').textContent=`${PADINFO[voice][1]} statt ${PADINFO[near.v][1]}`}else live(null,'x')}}
 function live(dev,r){const b=$('big');b.className='big '+r;
   if(dev==null){b.textContent='Extra';$('sub').textContent='Schlag ohne Note';return}
   const ms=Math.round(dev*1000);b.textContent=(ms>0?'+':ms<0?'−':'±')+Math.abs(ms)+' ms';
   $('sub').textContent=r==='p'?'perfekt':ms<0?'zu früh':'zu spät'}
-let padT=0;function flashPad(){const p=$('pad');p.classList.add('flash');clearTimeout(padT);padT=setTimeout(()=>p.classList.remove('flash'),80)}
+/* ---------- Finger-Drums ---------- */
+const PADINFO={L:['L','linke Hand','F'],R:['R','rechte Hand','J'],S:['SN','Snare','F'],H:['HH','Hi-Hat','J'],K:['BD','Bassdrum','Leertaste']};
+const padSet=()=>L[cur].rows.some(r=>r.v==='hand')?['L','R']:['S','H','K'];
+const padEl=v=>$('pads').querySelector(`.pad[data-v="${v}"]`);
+function renderPads(){$('grid').classList.toggle('multi',L[cur].bars>1);const set=padSet(),kb=!matchMedia('(pointer:coarse)').matches;$('pads').classList.toggle('kit',set.length===3);
+  $('pads').innerHTML=set.map(v=>`<button class="pad v-${v}" data-v="${v}" tabindex="-1"><span>${PADINFO[v][0]}<small>${PADINFO[v][1]}${kb?' · '+PADINFO[v][2]:''}</small></span></button>`).join('')}
+function padSound(v){if(!ctx)return;const t=ctx.currentTime;if(v==='L'||v==='R')VOICE.hand(t,v,false);else VOICE[v](t,null,false)}
+const padT={};function padFlash(v){const p=padEl(v);if(!p)return;p.classList.add('hit');clearTimeout(padT[v]);padT[v]=setTimeout(()=>p.classList.remove('hit'),90)}
+const rateT={};function padRate(v,r){const p=v&&padEl(v);if(!p)return;p.classList.remove('rp','rg','ro','rx');p.classList.add('r'+r);clearTimeout(rateT[v]);rateT[v]=setTimeout(()=>p.classList.remove('r'+r),260)}
+function padTap(v,ts){ac();if(S.padSound)padSound(v);padFlash(v);hit('tap',evTime(ts),v,1)}
+function padDue(s){if(!$('pads').classList.contains('show'))return;const due=new Set();if(S.padGlow&&s!=null)run.l.rows.forEach(r=>{const c=r.p[s];if(c&&c!=='-')due.add(r.v==='hand'?c:r.v)});
+  $('pads').querySelectorAll('.pad').forEach(p=>p.classList.toggle('due',due.has(p.dataset.v)))}
 function markStep(s,r){(colEls[s]||[]).forEach(el=>{el.classList.remove('rp','rg','ro','rm');el.classList.add('r'+r)})}
 function clearMarks(){colEls.forEach(a=>a.forEach(el=>el.classList.remove('rp','rg','ro','rm','now')))}
 
@@ -290,10 +323,10 @@ async function start(mode){
     if(i%per===0){const acc=i%l.spb===0,v=mode==='listen'?S.clickVol*0.6:S.clickVol;ev.push({t,f:tt=>click(tt,acc,v)})}
     const notes=l.rows.filter(r=>r.p[i]&&r.p[i]!=='-'),a=!!(l.acc&&l.acc[i]==='X');
     if(mode==='listen')notes.forEach(r=>{const c=r.p[i];ev.push({t,f:tt=>VOICE[r.v](tt,c,a)})});
-    if(notes.length){if(S.input==='midi')notes.forEach(r=>targets.push({t,s:i,v:r.v==='hand'?null:r.v}));else targets.push({t,s:i,v:null})}}
+    if(notes.length){if(S.input==='midi')notes.forEach(r=>targets.push({t,s:i,v:r.v==='hand'?null:r.v}));else if(S.input==='tap')notes.forEach(r=>targets.push({t,s:i,v:r.v==='hand'?r.p[i]:r.v}));else targets.push({t,s:i,v:null})}}
   ev.sort((a,b)=>a.t-b.t);
   run={mode,l,ev,idx:0,vis,steps,targets,start:st,end:st+P*N*sd,sd,N,per,P,extras:0,cal:[],
-    win:Math.min(0.13,0.5*minGap(l)*sd),byVoice:S.input==='midi',lastStep:-1,lastPass:0};
+    win:Math.min(0.13,0.5*minGap(l)*sd),byVoice:S.input==='midi'||S.input==='tap',lastStep:-1,lastPass:0};
   run.timer=setInterval(tick,25);tick();
   clearMarks();$('results').classList.remove('show');msg('');
   $('go').textContent=mode==='play'?'Stopp':'Los';$('listen').textContent=mode==='listen'?'Stopp':'Vorhören';
@@ -309,7 +342,7 @@ function startCal(mode){
 function tick(){if(!run)return;while(run.idx<run.ev.length&&run.ev[run.idx].t<ctx.currentTime+0.15){const e=run.ev[run.idx++];e.f(e.t)}
   if(ctx.currentTime>run.end+(run.mode==='play'?0.45:0.5))finish()}
 function stopRun(){if(run){clearInterval(run.timer);run=null}
-  $('go').textContent='Los';$('listen').textContent='Vorhören';$('dot').className='dot';colEls.forEach(a=>a.forEach(el=>el.classList.remove('now')))}
+  $('go').textContent='Los';$('listen').textContent='Vorhören';$('dot').className='dot';colEls.forEach(a=>a.forEach(el=>el.classList.remove('now')));$('pads').querySelectorAll('.due').forEach(p=>p.classList.remove('due'))}
 function finish(){const r=run;stopRun();if(!r)return;
   if(r.mode==='play')evaluate(r);
   else if(r.mode==='listen'){$('big').className='big';$('big').textContent='Bereit';$('sub').textContent='Jetzt du: „Los“ drücken.'}
@@ -321,7 +354,7 @@ function frame(){
   if(run.steps.length){const i=Math.floor((now-run.start)/run.sd);
     if(i>=0&&i<run.steps.length&&i!==run.lastStep){const s=run.steps[i];
       if(s.p!==run.lastPass&&run.mode==='play'){clearMarks();run.lastPass=s.p}
-      colEls.forEach(a=>a.forEach(el=>el.classList.remove('now')));(colEls[s.s]||[]).forEach(el=>el.classList.add('now'));
+      colEls.forEach(a=>a.forEach(el=>el.classList.remove('now')));(colEls[s.s]||[]).forEach(el=>el.classList.add('now'));padDue(s.s);
       $('dot').className=s.s%run.per===0?'dot '+(s.s%run.l.spb===0?'on1':'on'):'dot';
       if(run.mode==='play'&&run.targets.length===0)$('sub').textContent='Durchgang '+(s.p+1)+'/'+run.P;
       run.lastStep=i}}
@@ -397,13 +430,13 @@ function renderGrid(){
   colEls=Array.from({length:N},(_,i)=>[...$('grid').querySelectorAll(`.c[data-s="${i}"]`)])}
 function renderBest(){const pr=store.progress[L[cur].id];$('best').textContent=pr?`Bestwert ${pr.best} %`+(pr.bpm?` · bestanden bis ${pr.bpm} BPM`:''):'Noch nicht gespielt'}
 function select(i){stopRun();cur=i;store.last=i;const l=L[i];setBpm(store.bpm[l.id]||l.bpm);
-  $('lt').textContent=l.title;$('tip').textContent=l.tip;renderGrid();renderBest();renderList();
+  $('lt').textContent=l.title;$('tip').textContent=l.tip;renderGrid();renderPads();renderBest();renderList();
   $('results').classList.remove('show');$('big').className='big';$('big').textContent='Bereit';$('sub').textContent='Erst vorhören, dann „Los“.';save()}
 function setBpm(v){bpm=Math.max(30,Math.min(180,Math.round(v)));$('bpmv').textContent=bpm;$('bpmr').value=bpm;store.bpm[L[cur].id]=bpm;save()}
 function renderLat(){$('latv').textContent=`Ausgleich (${S.input}): ${Math.round((S.lat[S.input]||0)*1000)} ms`}
 function renderInput(){[...$('inp').children].forEach(b=>b.classList.toggle('on',b.dataset.v===S.input));
   $('micbox').style.display=S.input==='mic'?'':'none';$('midibox').style.display=S.input==='midi'?'':'none';
-  $('pad').classList.toggle('show',S.input==='tap');$('calA').style.display=S.input==='mic'?'':'none';renderLat()}
+  $('pads').classList.toggle('show',S.input==='tap');$('padbox').style.display=S.input==='tap'?'':'none';$('calA').style.display=S.input==='mic'?'':'none';renderLat()}
 const msg=t=>$('msg').textContent=t;
 
 /* ---------- Vollbild ---------- */
@@ -440,8 +473,13 @@ $('lp').onclick=()=>{S.lat[S.input]=(S.lat[S.input]||0)+0.005;save();renderLat()
 $('auto').checked=!!S.autoUp;$('auto').onchange=e=>{S.autoUp=e.target.checked;save()};
 let rs=0;$('reset').onclick=()=>{if(!rs){rs=1;$('reset').textContent='Wirklich löschen?';setTimeout(()=>{rs=0;$('reset').textContent='Fortschritt zurücksetzen'},3000);return}
   store.progress={};save();renderList();renderBest();rs=0;$('reset').textContent='Gelöscht'};
-$('pad').addEventListener('pointerdown',e=>{e.preventDefault();ac();hit('tap',evTime(e.timeStamp),null,1)});
-document.addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT')return;if(e.code==='Space'||e.key==='j'||e.key==='f'){if(!ctx)return;e.preventDefault();hit('tap',evTime(e.timeStamp),null,1)}});
+$('pads').addEventListener('pointerdown',e=>{const p=e.target.closest('.pad');if(!p)return;e.preventDefault();padTap(p.dataset.v,e.timeStamp)});
+$('pads').addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT')return;const hand=padSet()[0]==='L',km=hand?{KeyF:'L',KeyJ:'R'}:{KeyF:'S',KeyJ:'H',Space:'K'};
+  if(!(e.code in km)&&e.code!=='Space')return;if(!ctx)return;e.preventDefault();const v=km[e.code];
+  if(v&&S.input==='tap')padTap(v,e.timeStamp);else hit('tap',evTime(e.timeStamp),v||null,1)});
+$('padsnd').checked=!!S.padSound;$('padsnd').onchange=e=>{S.padSound=e.target.checked;save()};
+$('padglow').checked=!!S.padGlow;$('padglow').onchange=e=>{S.padGlow=e.target.checked;save()};
 (function meter(){if(mic){const db=v=>Math.max(0,Math.min(1,(20*Math.log10(v+1e-6)+60)/60));$('mi').style.width=(db(meterPeak)*100)+'%';$('mt').style.left=(db(curThr||thrSens())*100)+'%';meterPeak*=0.8}
   else $('mt').style.left=(Math.max(0,Math.min(1,(20*Math.log10(thrSens())+60)/60))*100)+'%';requestAnimationFrame(meter)})();
 
