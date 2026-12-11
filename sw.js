@@ -1,5 +1,5 @@
 /* Offline-Cache für den Musik-Trainer. Version hochzählen, wenn sich App-Dateien ändern. */
-const V = 'gt-2026-12-11a';
+const V = 'gt-2026-12-11b';
 const CORE = ['./', 'index.html', 'gitarren-trainer.html', 'drum-trainer.html', 'manifest.webmanifest',
   'js/gt-data.js', 'js/gt-ki.js', 'js/gt-coach.js', 'js/capture-worklet.js',
   'icons/icon-192.png', 'icons/icon-512.png'];

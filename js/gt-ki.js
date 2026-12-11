@@ -14,7 +14,7 @@
   const SR = 22050, N = 43844, PAD = 3840;          // Modell-Fenster: 2 s minus Hop; PAD = Vorlauf
   const OPEN = [40, 45, 50, 55, 59, 64], SN = ['E', 'A', 'D', 'G', 'H', 'e'];
   const NN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'H'];
-  const T = { present: 0.5, missing: 0.35, missingDup: 0.2, extra: 0.6, wrong: 0.65 };
+  const T0 = { present: 0.5, missing: 0.35, missingDup: 0.2, extra: 0.6, wrong: 0.65 }, T = { ...T0 };
   const base = (document.currentScript && document.currentScript.src) ? new URL('..', document.currentScript.src).href : './';
 
   let ac = null, ring = null, ringPos = 0, ringTime = 0, model = null, loading = null, state = 'aus', lastErr = '', speed = 0;
@@ -77,10 +77,6 @@
         try { await tf.setBackend('webgl'); } catch (e) { await tf.setBackend('cpu'); }
         await tf.ready();
         model = await tf.loadGraphModel(base + 'model/basic-pitch/model.json');
-        try {                                            // Phase 4: Schwellen, aus deinen Aufnahmen kalibriert
-          const k = await (await fetch(base + 'model/kalibrierung.json', { cache: 'no-cache' })).json();
-          for (const key of Object.keys(T)) if (typeof k[key] === 'number' && k[key] > 0.05 && k[key] < 0.95) T[key] = k[key];
-        } catch (e) { /* keine Kalibrierung: Standardwerte */ }
         await run(new Float32Array(SR));                 // Aufwärmen (Shader kompilieren)
         speed = (await run(new Float32Array(SR))).ms;    // zweiter Lauf = echte Rechenzeit
         setState('bereit');
@@ -182,5 +178,8 @@
     state: () => state, error: () => lastErr,
     onState: (f) => { listeners.push(f); f(state); },
     _thresholds: T,
+    /** Abstimmung auf die eigene Gitarre (gt-coach.js) */
+    setThresholds: (k) => { for (const key of Object.keys(T0)) if (typeof k[key] === 'number' && k[key] > 0.05 && k[key] < 0.95) T[key] = k[key]; },
+    resetThresholds: () => Object.assign(T, T0),
   };
 })();

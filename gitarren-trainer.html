@@ -207,10 +207,10 @@ body.focus.running #mode,body.focus.running #listen,body.focus.running #game{dis
           <p class="note">Wenn „Im Takt“ immer „zu spät“ meldet, obwohl du sicher auf dem Klick bist: Wert erhöhen.</p></div>
         <div><label>KI-Erkennung (Basic Pitch, läuft nur auf diesem Gerät)</label>
           <span class="kist" id="kist"><i></i><span>aus</span></span>
-          <p class="note">Hört bei Akkorden jede Saite einzeln ab und sagt dir, welche nicht klingt oder mitklingt, obwohl sie stumm sein soll. Startet mit dem Mikro.</p>
+          <p class="note">Hört bei Akkorden jede Saite einzeln ab und sagt dir, welche nicht klingt oder mitklingt, obwohl sie stumm sein soll. Startet mit dem Mikro. Alles bleibt auf diesem Gerät.</p>
           <label class="note" style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="kion"> KI-Erkennung benutzen</label></div>
-        <div><label>KI-Lehrer</label><p class="note" id="coachst">Nicht verbunden. Schreib Ganapati <b>/gitarre</b> und öffne den Link, den er dir schickt.</p>
-          <label class="note" style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="donate"> Akkord-Aufnahmen (je 1 s) an meinen Pi schicken, damit die Erkennung für meine Gitarre besser wird</label></div>
+        <div><label>Abstimmung auf deine Gitarre</label><p class="note" id="kalst"></p>
+          <button class="b" id="kalreset" style="margin-top:6px">Abstimmung zurücksetzen</button></div>
         <div><button class="b" id="reset">Fortschritt zurücksetzen</button></div>
       </div>
     </details>
@@ -368,7 +368,7 @@ function listenStep(){
     const nowA=now-(ac.outputLatency||0);items.forEach(it=>{if(!it.st&&nowA>run.start+it.t*bd+0.35){it.st='miss';run.hits.miss++;run.combo=0}})}}
 function kiNote(r,it,accepted){if(!r)return;const k=it.c;run.kiHints[k]??={n:0,codes:{}};run.kiHints[k].n++;r.codes.forEach(c=>run.kiHints[k].codes[c]=(run.kiHints[k].codes[c]||0)+1);
   if(accepted&&r.hints.length)msg('💡 '+lab(k)+': '+r.hints.join(' · '));else if(accepted)msg('');
-  if(window.GTCOACH)GTCOACH.donate(r,it,accepted)}
+  if(window.GTCOACH)GTCOACH.kiResult(r,it,accepted)}
 function judge(ch,c){const exp=pcsOf(c),ce=cosT(ch,exp),tri=t=>/^[A-H]#?m?$/.test(t.n),pool=exp.length>3?TPL:TPL.filter(t=>tri(t)||(t.p.length===3&&!/^[A-H]#?m?$/.test(c)));let best=null,bc=-1;pool.forEach(t=>{const v=cosT(ch,t.p);if(v>bc){bc=v;best=t.n}});return{ok:ce>=0.55&&ce>=bc-0.02,best}}
 const mult=()=>Math.min(4,1+Math.floor(run.combo/8));
 function gain(it,good){if(good){run.combo++;run.maxCombo=Math.max(run.maxCombo,run.combo)}else run.combo=0;const p=(good?100:50)*mult();run.pts+=p;run.pops.push({it,txt:'+'+p,t:performance.now(),good})}
@@ -543,7 +543,7 @@ $('cvol').value=Math.round(S.clickVol*100);$('cvol').oninput=e=>{S.clickVol=+e.t
 $('lat').value=Math.round(S.lat*1000);$('latv').textContent=Math.round(S.lat*1000);$('lat').oninput=e=>{S.lat=+e.target.value/1000;$('latv').textContent=e.target.value;save()};
 $('kion').checked=S.ki!==false;$('kion').onchange=e=>{S.ki=e.target.checked;save();if(S.ki&&an&&window.GTKI)msg('KI-Erkennung startet beim nächsten Öffnen der Seite.')};
 if(window.GTKI)GTKI.onState(st=>{const e=$('kist');e.className='kist '+st;e.lastElementChild.textContent={aus:'aus (startet mit dem Mikro)',lädt:'lädt …',bereit:'bereit',fehler:'nicht verfügbar'}[st]||st});
-if(window.GTCOACH)GTCOACH.init({store,save,S,LESSONS,lab,select:i=>{if(game)gameEnd();select(i);scrollTo(0,0)},$,msg,renderList,cur:()=>cur});
+if(window.GTCOACH)GTCOACH.init({store,save,S,LESSONS,lab,select:i=>{if(game)gameEnd();select(i);scrollTo(0,0)},$,msg,renderList,cur:()=>cur,running:()=>!!game});
 let rs=0;$('reset').onclick=()=>{if(!rs){rs=1;$('reset').textContent='Wirklich löschen?';setTimeout(()=>{rs=0;$('reset').textContent='Fortschritt zurücksetzen'},3000);return}store.progress={};save();renderList();renderBest();$('reset').textContent='Gelöscht'};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));if(game)gameEnd();stopRun();
   $('learn').style.display=b.dataset.v==='learn'?'':'none';$('tuner').style.display=b.dataset.v==='tune'?'block':'none'};

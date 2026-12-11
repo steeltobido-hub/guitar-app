@@ -10,10 +10,10 @@ Gitarren- und Drum-Trainer im Browser: https://steeltobido-hub.github.io/guitar-
 - **KI-Erkennung pro Saite** (Spotify Basic Pitch, läuft lokal im Browser mit TensorFlow.js): sagt bei Akkorden,
   welche Saite nicht klingt, welche stumm bleiben sollte oder auf welcher der falsche Bund gegriffen ist.
   Auf langsamen Geräten entscheidet weiter die schnelle Chroma-Erkennung, die KI liefert die Hinweise nachträglich.
-- **KI-Lehrer** (optional): Mit Ganapati `/gitarre` verbinden. Ergebnisse gehen an den eigenen Pi, Gemini wertet
-  aus (langsame Wechsel, fehlende Saiten, Timing) und schlägt Lektionen + eigene Übungen vor (Stufe „Für dich“).
-- **Aufnahmen spenden** (optional, Einstellungen): 1-s-Akkordclips an den Pi, um die Erkennung auf die eigene
-  Gitarre zu kalibrieren (`tools/ki_auswertung.py`, wöchentlicher Bericht).
+- **Lehrer in der App**: merkt sich deine Übungen auf dem Gerät, erkennt langsame Akkordwechsel, Saiten, die
+  nicht klingen, und Timing-Probleme, empfiehlt Lektionen und baut eigene Übungen (Stufe „Für dich“).
+- **Abstimmung auf deine Gitarre**: Nach 30 sauberen Akkorden passt die KI-Erkennung ihre Schwellen an deine
+  Gitarre und deinen Raum an. Alles bleibt auf dem Gerät, es gibt keinen Server.
 - Installierbar als App (PWA), funktioniert offline.
 
 ## Entwickeln
@@ -21,7 +21,6 @@ Gitarren- und Drum-Trainer im Browser: https://steeltobido-hub.github.io/guitar-
 ```
 python3 tools/build_lessons.py                         # js/gt-data.js aus Lektionsquellen erzeugen + prüfen
 ~/pi-automation/bot/venv/bin/python3 tools/gen_ki_texte.py   # Tipps/Riffs von Gemini vorschlagen lassen
-python3 tools/ki_auswertung.py [--schreiben]           # Kalibrierung aus gespendeten Aufnahmen
 ```
 
 Nach Änderungen an App-Dateien die Cache-Version in `sw.js` hochzählen.
