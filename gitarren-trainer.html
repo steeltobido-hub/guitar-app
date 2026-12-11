@@ -72,7 +72,7 @@ input[type=checkbox]{flex:none;width:20px;height:20px;accent-color:var(--blue)}
 .coach h3{font-size:22px;margin:0 0 6px}.coach p{margin:4px 0}.coach ul{margin:6px 0;padding-left:20px}
 .coach .recs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 /* Spielmodus-Overlay */
-.b.game{border-color:var(--blue);color:var(--blue)}
+.b.game{border-color:var(--blue);color:var(--blue)}a.b{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 #ov{position:fixed;inset:0;z-index:25;background:rgba(10,12,18,.6);display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;overscroll-behavior:contain}
 #ov[hidden]{display:none}
 .ovb{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(16px,4vw,26px);width:min(680px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.35)}
@@ -181,6 +181,7 @@ body.focus.running #mode,body.focus.running #listen,body.focus.running #game{dis
         <button class="b main" id="go">Los</button>
         <button class="b" id="skip" style="display:none">Überspringen</button>
         <button class="b game" id="game">▶ Spielmodus</button>
+        <a class="b game" id="adv" href="abenteuer.html">🗺 Abenteuer</a>
         <button class="b" id="fs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Vollbild</button>
       </div>
       <div class="display"><span class="big" id="big">Bereit</span><span class="sub" id="sub"></span></div>

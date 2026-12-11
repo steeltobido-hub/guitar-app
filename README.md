@@ -14,6 +14,9 @@ Gitarren- und Drum-Trainer im Browser: https://steeltobido-hub.github.io/guitar-
   nicht klingen, und Timing-Probleme, empfiehlt Lektionen und baut eigene Übungen (Stufe „Für dich“).
 - **Abstimmung auf deine Gitarre**: Nach 30 sauberen Akkorden passt die KI-Erkennung ihre Schwellen an deine
   Gitarre und deinen Raum an. Alles bleibt auf dem Gerät, es gibt keinen Server.
+- **Abenteuer „Das Klangtal“** (`abenteuer.html`): Pixel-Spiel, gesteuert mit der echten Gitarre. Einzeltöne zünden
+  Laternen, bauen Brücken und öffnen das Liedtor, Akkorde brechen Käfer-Schilde, der Endgegner greift im Takt an.
+  Region 1 deckt Leersaiten, erste Töne und Em/Am ab. Die Übungszeit zählt beim Lehrer mit.
 - Installierbar als App (PWA), funktioniert offline.
 
 ## Entwickeln

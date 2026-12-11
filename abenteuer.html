@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14121f">
+<title>Das Klangtal · Gitarren-Abenteuer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#14121f;--panel:#221f33;--line:#3b3656;--ink:#f4f1e8;--mute:#a8a3c2;--gold:#f6d55c;--ok:#4fae55;--bad:#e5484d;--px:"Courier New",ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;min-height:100%}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;font-family:var(--px);font-weight:700}
+header a{color:var(--mute);text-decoration:none;font-size:14px}
+header .t{flex:1;font-size:17px;letter-spacing:.5px}
+#hearts{font-size:20px;letter-spacing:2px;color:var(--bad)}
+#hearts .off{color:#4a4560}
+main{flex:1;display:flex;flex-direction:column;gap:10px;padding:0 10px 10px;min-height:0}
+#stage{position:relative;width:100%;aspect-ratio:16/9;max-height:62vh;margin:0 auto;background:#000;border:3px solid var(--line);border-radius:6px;overflow:hidden;align-self:center}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#px{image-rendering:pixelated;image-rendering:crisp-edges;transition:filter 1.2s}
+#dlg{position:absolute;left:3%;right:3%;bottom:4%;background:rgba(20,18,31,.94);border:3px solid var(--ink);border-radius:4px;padding:10px 14px;font-family:var(--px);font-size:clamp(14px,2.3vw,19px);font-weight:700;line-height:1.35;cursor:pointer;display:none}
+#dlg b{color:var(--gold);display:block;font-size:.85em;margin-bottom:2px}
+#dlg .more{position:absolute;right:10px;bottom:4px;font-size:.75em;color:var(--mute);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#title{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(ellipse at center,rgba(40,34,70,.92),rgba(10,9,18,.97));text-align:center;padding:12px}
+#title h1{margin:0;font-family:var(--px);font-size:clamp(26px,6vw,46px);color:var(--gold);text-shadow:3px 3px 0 #000;letter-spacing:1px}
+#title p{margin:0;color:var(--ink);font-family:var(--px);font-weight:700;font-size:clamp(13px,2.2vw,16px)}
+.btn{font:700 16px var(--px);background:var(--gold);color:#1b1b2a;border:0;border-bottom:4px solid #b9902a;border-radius:4px;padding:10px 16px;cursor:pointer}
+.btn.s{background:var(--panel);color:var(--ink);border-bottom-color:#0c0b14;border:2px solid var(--line);border-bottom-width:4px}
+.btn:active{transform:translateY(2px);border-bottom-width:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+select{font:700 15px var(--px);background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:4px;padding:8px}
+#hud{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;background:var(--panel);border:3px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;margin:0 auto}
+#tname{font:700 clamp(30px,7vw,46px)/1 var(--px);color:var(--gold);min-width:2.4ch;text-align:center}
+#tsub{font-size:15px;color:var(--ink)}
+#tmsg{font-size:14px;color:var(--mute);min-height:1.4em}
+#tmsg.bad{color:#ff8a8d}#tmsg.ok{color:#8be08f}
+#tdia{grid-column:1/-1;display:flex;justify-content:center}
+#tdia svg{width:min(320px,100%);height:auto}
+.ctl{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#lvl{flex:1;min-width:80px;height:8px;background:#0c0b14;border-radius:4px;overflow:hidden}
+#lvl i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
+.ctl .l{font-size:12px;color:var(--mute)}
+#sum{grid-column:1/-1;display:none;font-size:15px}
+@media (orientation:landscape) and (max-height:560px){
+  main{flex-direction:row;align-items:stretch}
+  #stage{max-height:none;height:auto;width:auto;flex:1 1 auto;max-width:calc((100vh - 60px)*16/9);align-self:flex-start}
+  #hud{width:250px;flex:none;grid-template-columns:1fr;align-content:start;margin:0}
+  #tname{text-align:left}
+}
+@media (min-width:900px){main{max-width:1000px;margin:0 auto;width:100%}}
+</style>
+</head>
+<body>
+<header><a href="gitarren-trainer.html">← Trainer</a><span class="t">Das Klangtal</span><span id="hearts"></span></header>
+<main>
+  <div id="stage">
+    <canvas id="px" width="240" height="135"></canvas>
+    <canvas id="tx"></canvas>
+    <div id="dlg"><b id="who"></b><span id="say"></span><span class="more">▶ tippen oder Saite anschlagen</span></div>
+  </div>
+  <section id="hud">
+    <div id="tname">♪</div>
+    <div><div id="tsub">Noch nichts zu spielen.</div><div id="tmsg"></div></div>
+    <div id="tdia"></div>
+    <div class="ctl"><button class="btn s" id="bhear">🔊 Vorhören</button><span class="l">Mikro</span><div id="lvl"><i></i></div></div>
+    <div id="sum"></div>
+  </section>
+</main>
+    <div id="title">
+      <h1>DAS KLANGTAL</h1>
+      <p>Ein Gitarren-Abenteuer · Region 1</p>
+      <p style="color:var(--mute);font-weight:400">Handy vor dich stellen, Mikro erlauben, Gitarre in die Hand.</p>
+      <div class="row">
+        <button class="btn" id="bgo">▶ Abenteuer starten</button>
+        <button class="btn s" id="bnew" hidden>Von vorne</button>
+      </div>
+      <div class="row"><select id="bdiff" aria-label="Tempo">
+        <option value="0.8">Tempo: gemütlich</option><option value="1" selected>Tempo: normal</option><option value="1.25">Tempo: flott</option>
+      </select></div>
+      <p id="terr" style="color:#ff8a8d"></p>
+    </div>
+
+<script src="js/gt-data.js"></script>
+<script src="js/gt-ki.js"></script>
+<script src="js/gt-hoeren.js"></script>
+<script src="js/abenteuer.js"></script>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
