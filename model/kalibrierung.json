@@ -1,0 +1,2 @@
+{"_info": "Schwellen der KI-Erkennung (Anschlag-Wahrscheinlichkeit 0–1). Standardwerte aus synthetischen Tests 2026-12-11; tools/ki_auswertung.py schlägt Werte aus echten Aufnahmen vor.",
+ "present": 0.5, "missing": 0.35, "missingDup": 0.2, "extra": 0.6, "wrong": 0.65}

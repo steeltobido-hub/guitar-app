@@ -1,0 +1,110 @@
+{
+ "quelle": "Gemini (gemini-3.5-flash) via Vertex AI; Tipps am 2026-12-11 gegen die Griffe der App geprüft, 11 korrigiert; Riffs von tools/build_lessons.py validiert",
+ "tips": {
+  "w_Em_G": "Der Mittelfinger wandert von der A-Saite (2. Bund) auf die tiefe E-Saite (3. Bund), der Zeigefinger übernimmt A2, der Ringfinger geht auf die hohe e-Saite (3. Bund). Den Bass zuerst setzen.",
+  "w_G_C": "Alle drei Finger wechseln. Denk C als Treppe: Ring A3, Mittel D2, Zeige H1 – in einem Zug setzen. Bei C die tiefe E-Saite nicht anschlagen, die hohe e bleibt leer.",
+  "w_C_Am": "Zeige- und Mittelfinger bleiben fest auf ihren Plätzen liegen. Nur der Ringfinger wandert vom dritten Bund der A-Saite in den zweiten Bund der G-Saite.",
+  "w_Am_Dm": "Der Zeigefinger rutscht von der H-Saite im ersten Bund auf die hohe e-Saite im ersten Bund. Setze den Ringfinger im dritten Bund der H-Saite gezielt auf.",
+  "w_D_G": "Kein gemeinsamer Finger: Hebe die D-Form als Ganzes ab und setze zuerst den Mittelfinger auf die tiefe E-Saite (3. Bund). Der Bass trägt den Akkord, die anderen Finger folgen.",
+  "w_A_E": "Bei E liegen Mittel- und Ringfinger auf A und D im 2. Bund, der Zeigefinger auf G im 1. Bund. Greif die E-Form ein paar Mal ohne Anschlag, bevor du im Takt wechselst.",
+  "w_E_Am": "Die Griff-Form ist absolut identisch. Versetze das gesamte Paket einfach um eine Saite nach unten für Am oder nach oben für E, ohne die Finger zu lösen.",
+  "w_D_A7": "Der Ringfinger bleibt auf der H-Saite und rutscht nur vom 3. in den 2. Bund, der Mittelfinger geht auf D2. Bei A7 die A-Saite mitspielen, bei D nicht.",
+  "w_G_D7": "Achte auf den Zeigefinger: Er wechselt vom zweiten Bund der A-Saite (G) in den ersten Bund der H-Saite (D7). Dämpfe die tiefe E-Saite bei D7 mit dem Daumen ab.",
+  "w_E7_A": "Bei A liegen drei Finger nebeneinander im 2. Bund (D, G, H). Löse E7 ganz und setze die drei als Block. Die tiefe E-Saite bei A nicht anschlagen.",
+  "w_Am_E7": "Der Zeigefinger rutscht nur eine Saite höher von der H-Saite (Am) auf die G-Saite (E7). Nutze diese Führung, um den Wechsel blind zu steuern.",
+  "w_C_G7": "Der Zeigefinger bleibt im ersten Bund und rutscht nur von der H-Saite auf die hohe e-Saite. Ring- und Mittelfinger spreizen sich gleichzeitig nach außen.",
+  "ws_G_C": "Halte die Finger extrem nah an den Saiten, um keine Zeit zu verlieren. Schlage erst wieder an, wenn der neue Akkord sauber greift.",
+  "ws_C_Am": "Da nur der Ringfinger wandert, kannst du das Tempo hier leicht steigern. Konzentriere dich darauf, dass die anderen Finger absolut unbewegt bleiben.",
+  "ws_D_G": "Zwei Schläge sind wenig Zeit: Lass für G den Mittelfinger auf der tiefen E-Saite (3. Bund) vorausgehen. Der erste Anschlag braucht vor allem den Bass.",
+  "ws_Em_C": "Mittel- und Ringfinger tauschen fast die Plätze: Ring von D2 auf A3, Mittel von A2 auf D2, dazu der Zeigefinger auf H1. Bei C die tiefe E-Saite auslassen.",
+  "w_1645": "Bei Dm nur die vier dünnen Saiten anschlagen, bei G alle sechs. Von Dm nach G zuerst den Mittelfinger auf die tiefe E-Saite (3. Bund) setzen.",
+  "w_blues": "Lass die Anschlaghand locker aus dem Handgelenk pendeln. Betone die Zählzeiten 2 und 4 leicht, um den typischen Blues-Groove zu erzeugen.",
+  "rh1": "Schlage gleichmäßig nach unten an und lass den Fuß im Takt mitwippen. Der Anschlag sollte wie ein Pendel immer im gleichen Tempo durchlaufen.",
+  "rh2": "Achte darauf, dass die Aufschläge genauso laut klingen wie die Abschläge. Bewege die Hand locker aus dem Handgelenk, nicht aus dem ganzen Arm.",
+  "rh3": "Lass deine Anschlaghand auch bei den Pausen durchgehend auf und ab pendeln, ohne die Saiten zu berühren. Das hält dich perfekt im Timing.",
+  "rh4": "Der fehlende Abschlag auf die Zählzeit 3 erfordert Konzentration. Lass die Hand dort einfach ins Leere nach unten gleiten, um im Fluss zu bleiben.",
+  "rh5": "Der Aufschlag auf \"2+\" zieht den Rhythmus nach vorne. Betone diesen Schlag leicht und lass den Akkord danach kurz klingen, bevor der nächste Abschlag folgt.",
+  "rh6": "Schlage kurz an und nimm sofort den Druck der Greifhand weg, um die Saiten abzustoppen. Der Ton muss kurz und knackig wie ein Peitschenhieb klingen.",
+  "sc1": "Spiele jeden Ton abwechselnd mit Abschlag und Aufschlag (Wechselschlag). Setze die Finger der Greifhand nah am Bundstäbchen auf, um Schnarren zu vermeiden.",
+  "sc2": "Nutze für den vierten Bund auf der D-Saite unbedingt den kleinen Finger. Das trainiert seine Kraft und sorgt für eine saubere Handhaltung.",
+  "sc3": "Halte dich an den Fingersatz: Zeigefinger für den ersten Bund, Ringfinger für den dritten Bund. Lass die Töne sauber ineinander übergehen.",
+  "sc4": "Die Töne im ersten Bund der A-Saite und dritten Bund der G-Saite sind die \"Blue Notes\". Verweile kurz auf ihnen, um den typisch dreckigen Blues-Sound zu hören.",
+  "n_dsus": "Lass den D-Akkord stabil stehen. Bewege nur den kleinen Finger für das Dsus4 und nimm den Mittelfinger ganz weg für das Dsus2. Die e-Saite muss frei schwingen.",
+  "n_gcadd9": "Mittel- und Zeigefinger rutschen als Paar eine Saite zur dünnen Seite (E3→A3, A2→D2), der Ringfinger geht von der hohen e- auf die H-Saite (3. Bund).",
+  "n_cfmaj7": "Der Zeigefinger auf der H-Saite bleibt als Anker liegen. Mittel- und Ringfinger rutschen je eine Saite weiter, auf G2 und D3.",
+  "n_amf": "Lege das erste Glied deines Zeigefingers flach auf, um H- und e-Saite gleichzeitig im ersten Bund zu greifen. Rolle den Finger leicht nach hinten, falls es schnarrt.",
+  "n_emh7": "Der Mittelfinger im zweiten Bund der A-Saite ist dein Anker. Lass ihn liegen und fächere die anderen Finger für das H7 sauber drumherum auf.",
+  "n_dhm": "Drücke den Zeigefinger für den Hm-Barré flach und nah am zweiten Bundstäbchen auf. Der Daumen hinter dem Hals gibt die nötige Gegenkraft.",
+  "p1": "Der Daumen schlägt die Bass-Saite von oben an, während Zeige-, Mittel- und Ringfinger die hohen Saiten von unten anzupfen. Halte die Hand ruhig.",
+  "p2": "Greife das Am fest und lass alle Saiten gleichzeitig weiterschwingen, während du sie nacheinander anzupfst. Das erzeugt einen vollen, harfenartigen Klang.",
+  "p3": "Der Daumen pendelt stetig zwischen E- und D-Saite hin und her. Lass dich nicht aus dem Konzept bringen, wenn die Finger dazwischenzupfen.",
+  "p4": "Konzentriere dich darauf, den nächsten Akkord schon im Kopf zu formen, bevor der Daumen den neuen Bass-Ton anschlägt. So bleibt das Zupfmuster flüssig.",
+  "p5": "Achte auf einen absolut gleichmäßigen Fluss der Töne. Setze die Finger extrem steil auf, damit keine Saite versehentlich abgedämpft wird."
+ },
+ "riffs": [
+  {
+   "id": "k_rock_drive",
+   "title": "Wüsten-Rock (Rock)",
+   "bpm": 90,
+   "seq": "E0/1 E0/1 G2/0.5 G2/0.5 D2/1 E0/1 E0/1 G2/0.5 A0/0.5 E3/1 E0/1 E0/1 G2/0.5 G2/0.5 D2/1 A3/1 A2/1 E3/1 E0/2",
+   "tip": "Spiele die tiefen E-Saiten mit leichtem Palm Mute (Handkante dämpft am Steg), um den Riff druckvoller zu machen.",
+   "stage": 7
+  },
+  {
+   "id": "k_blues_shuffle",
+   "title": "Mitternachts-Blues (Blues)",
+   "bpm": 75,
+   "seq": "A0/1 D2/1 G0/0.5 G1/0.5 G2/1 H0/0.5 H3/0.5 e0/1 H3/0.5 G2/0.5 E3/1 A0/1 A0/1 D2/1 G0/0.5 G1/0.5 G2/2",
+   "tip": "Lass die Töne leicht swingen. Die kurzen Noten auf den Zwischenzeiten dürfen ruhig etwas angerissen werden.",
+   "stage": 7
+  },
+  {
+   "id": "k_folk_breeze",
+   "title": "Frühlingswind (Folk)",
+   "bpm": 80,
+   "seq": "G0/0.5 H1/0.5 e0/0.5 H1/0.5 G0/0.5 H1/0.5 e3/1 G0/0.5 H1/0.5 e0/0.5 H1/0.5 G0/0.5 H1/0.5 e1/1 G0/0.5 H1/0.5 e0/2",
+   "tip": "Zupfe die Saiten ganz zart mit den Fingernägeln oder Kuppen. Lass alle Töne so lange wie möglich ineinander klingen.",
+   "stage": 7
+  },
+  {
+   "id": "k_pop_melodica",
+   "title": "Sommerregen (Pop)",
+   "bpm": 95,
+   "seq": "D0/1 G2/1 H3/1 e2/1 H3/1 G2/1 D0/1 G2/1 H3/1 e3/1 e2/1 H3/1 G2/1 D0/2",
+   "tip": "Achte auf einen absolut gleichmäßigen Fluss. Der Wechsel vom dritten zum zweiten Bund auf der e-Saite muss fließend sein.",
+   "stage": 7
+  },
+  {
+   "id": "k_metal_beast",
+   "title": "Eisenschmiede (Metal)",
+   "bpm": 100,
+   "seq": "E0/0.5 E0/0.5 E3/1 E0/0.5 E0/0.5 E5/1 E0/0.5 E0/0.5 E3/1 E0/0.5 E0/0.5 A2/0.5 A1/0.5 E0/0.5 E0/0.5 E3/1 E0/2",
+   "tip": "Dämpfe die leeren E-Saiten mit dem Handballen ab, aber lass die gegriffenen Töne im 3. und 5. Bund voll herausstechen.",
+   "stage": 7
+  },
+  {
+   "id": "k_funk_groove",
+   "title": "Groove-Maschine (Funk)",
+   "bpm": 105,
+   "seq": "D3/0.5 G2/0.5 H1/1 D3/0.5 G2/0.5 H1/0.5 D3/0.5 G2/1 H1/0.5 D3/0.5 G2/0.5 H1/0.5 D3/0.5 G2/1",
+   "tip": "Spiele extrem perkussiv. Drücke die Greifhand nur im Moment des Anschlags kurz nieder und lass sie sofort wieder locker.",
+   "stage": 7
+  },
+  {
+   "id": "k_surf_wave",
+   "title": "Wellenreiter (Surf)",
+   "bpm": 110,
+   "seq": "E0/0.5 E1/0.5 E4/0.5 E0/0.5 E1/0.5 E4/0.5 E0/0.5 E1/0.5 E4/1 A2/1 A0/1 E4/1 E1/1 E0/2",
+   "tip": "Spiele dieses Riff mit schnellen, durchgehenden Wechselschlägen. Ein bisschen Hall (Reverb) am Verstärker wirkt Wunder.",
+   "stage": 7
+  },
+  {
+   "id": "k_country_train",
+   "title": "Prärie-Express (Country)",
+   "bpm": 90,
+   "seq": "E3/1 A0/0.5 A2/0.5 D0/1 D2/0.5 D0/0.5 A2/1 E3/1 A0/0.5 A2/0.5 D0/1 A2/1 E3/2",
+   "tip": "Betone den ersten Schlag jedes Taktes (Wechselbass). Der Rhythmus sollte an das gleichmäßige Rattern eines Zuges erinnern.",
+   "stage": 7
+  }
+ ]
+}

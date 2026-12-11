@@ -1,0 +1,16 @@
+{
+  "name": "Gitarren-Trainer",
+  "short_name": "Gitarre",
+  "description": "Gitarre lernen: Tabs mitspielen, das Mikro hört zu, KI erkennt jede Saite.",
+  "start_url": "gitarren-trainer.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101218",
+  "theme_color": "#1d3fbf",
+  "lang": "de",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
