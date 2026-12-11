@@ -25,7 +25,7 @@
     return { ok: ce >= 0.55 && ce >= bc - 0.02, best };
   }
 
-  let ac = null, master = null, an = null, tbuf = null, fbuf = null, rmsHist = [], lastOn = 0, deaf = 0;
+  let ac = null, master = null, an = null, tbuf = null, fbuf = null, rmsHist = [], lastOn = 0, deaf = 0, held = false;
   const thrS = () => 0.2 * Math.pow(0.02, S.sens / 100);
   function audio() {
     if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); master = ac.createGain(); master.gain.value = 0.8; master.connect(ac.destination); }
@@ -67,7 +67,7 @@
     let onset = null;
     if (rms > thrS() && rms > minR * 1.5 && now - lastOn > 0.12) { onset = now - 0.012; lastOn = now; }
     rmsHist.push(rms); if (rmsHist.length > 6) rmsHist.shift();
-    if (now < deaf) return { rms, onset: null, pitch: null, deaf: true };
+    if (held || now < deaf) return { rms, onset: null, pitch: null, deaf: true };
     let pitch = null;
     if (rms > thrS() * 0.4) { const y = yin(tbuf, n - 2048 - 600, sr); if (y && y.conf > 0.8) pitch = { f: y.f, m: 69 + 12 * Math.log2(y.f / 440) }; }
     return { rms, onset, pitch };
@@ -114,7 +114,9 @@
 
   window.GTHOER = {
     audio, mic, analyze, chroma, judge, play, sfx, pcsOf,
-    ac: () => ac, ready: () => !!an, now: () => (ac ? ac.currentTime : 0),
+    ac: () => ac, ready: () => !!an,
+    /** Mikro taub schalten, z. B. solange eine Stimme spricht (danach kurz nachklingen lassen). */
+    hold: (on) => { held = on; if (!on && ac) deaf = Math.max(deaf, ac.currentTime + 0.35); }, now: () => (ac ? ac.currentTime : 0),
     NN, SN, SI, OPEN, CH,
     nameOf: (m) => NN[((Math.round(m) % 12) + 12) % 12],
   };
