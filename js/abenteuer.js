@@ -556,13 +556,32 @@
       return `<button class="kap${sv.fertig ? ' done' : ''}" data-id="${k.id}"><b>${i + 1}. ${k.titel} <i>${st}</i></b><span>${k.sub}</span></button>`;
     }).join('');
     $('kaps').querySelectorAll('.kap').forEach((b) => (b.onclick = () => startKap(b.dataset.id)));
+    // Großer Start-Knopf: das zuletzt begonnene, noch nicht fertige Kapitel, sonst das erste offene
+    const last = EP.kapitel.find((k) => (save.kap[k.id] || {}).done >= 0 && !(save.kap[k.id] || {}).fertig)
+      || EP.kapitel.find((k) => !(save.kap[k.id] || {}).fertig) || EP.kapitel[0];
+    const idx = EP.kapitel.indexOf(last), begun = (save.kap[last.id] || {}).done >= 0;
+    $('bstart').textContent = begun ? `▶ Weiterspielen: ${idx + 1}. ${last.titel}` : idx ? `▶ Weiter mit Kapitel ${idx + 1}: ${last.titel}` : "▶ Los geht's: Kapitel 1";
+    $('bstart').onclick = () => startKap(last.id);
     $('bdiff').value = String(save.diff || 1); $('bvoice').checked = save.voice !== false;
   }
+  let starting = false;
+  function startErr(text) {
+    starting = false; $('bstart').disabled = false; renderMenu();
+    $('terr').textContent = text; $('terr').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
   async function startKap(id) {
-    $('terr').textContent = '';
+    if (starting) return;
+    starting = true; $('terr').textContent = '';
     save.diff = +$('bdiff').value; save.voice = $('bvoice').checked; ls.set(SAVE, save);
-    const okMic = DEBUG && /nomic/.test(location.search) ? (H.audio(), true) : await H.mic();
-    if (!okMic) { $('terr').textContent = 'Kein Mikro-Zugriff. Bitte im Browser das Mikrofon erlauben.'; return; }
+    const btn = $('bstart'); btn.disabled = true; btn.textContent = '🎤 Mikro wird gestartet …';
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+      return startErr('Dieser Browser gibt dem Spiel kein Mikrofon. Öffne die Seite direkt in Chrome (Android) oder Safari (iPhone), nicht im Telegram- oder Instagram-Browser.');
+    const slow = setTimeout(() => { if (starting) $('terr').textContent = 'Warte auf die Mikrofon-Erlaubnis … Falls keine Abfrage zu sehen ist: oben in der Adresszeile auf das Schloss tippen und das Mikrofon erlauben.'; }, 4000);
+    let okMic;
+    try { okMic = DEBUG && /nomic/.test(location.search) ? (H.audio(), true) : await H.mic(); } catch (e) { okMic = false; }
+    clearTimeout(slow);
+    if (!okMic) return startErr('Das Mikrofon ist blockiert. Tipp in der Adresszeile auf das Schloss, erlaube das Mikrofon und versuch es nochmal.');
+    starting = false; btn.disabled = false;
     try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {}
     stopVoice(); dlg = null; dlgQ = []; $('dlg').style.display = 'none';
     $('title').style.display = 'none'; $('fertig').hidden = true; $('lade').hidden = false;
