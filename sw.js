@@ -1,7 +1,7 @@
 /* Offline-Cache für den Musik-Trainer. Version hochzählen, wenn sich App-Dateien ändern. */
-const V = 'gt-2026-12-11c';
+const V = 'gt-2026-12-11d';
 const CORE = ['./', 'index.html', 'gitarren-trainer.html', 'drum-trainer.html', 'manifest.webmanifest',
-  'abenteuer.html', 'js/gt-data.js', 'js/gt-ki.js', 'js/gt-coach.js', 'js/gt-hoeren.js', 'js/abenteuer.js', 'js/capture-worklet.js',
+  'abenteuer.html', 'js/gt-data.js', 'js/gt-ki.js', 'js/gt-coach.js', 'js/gt-tool.js', 'js/gt-hoeren.js', 'js/abenteuer.js', 'js/capture-worklet.js',
   'icons/icon-192.png', 'icons/icon-512.png'];
 const BIG = ['vendor/tfjs/tf.min.js', 'model/basic-pitch/model.json', 'model/basic-pitch/group1-shard1of1.bin'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(CORE).then(() => c.addAll(BIG).catch(() => {}))).then(() => self.skipWaiting())));

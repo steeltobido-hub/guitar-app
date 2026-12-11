@@ -55,7 +55,7 @@ STAGES = {
     1: "Stufe 1 · Leersaiten", 2: "Stufe 2 · Erste Töne", 3: "Stufe 3 · Melodien",
     4: "Stufe 4 · Erste Akkorde", 5: "Stufe 5 · Akkordwechsel", 6: "Stufe 6 · Rhythmus",
     7: "Stufe 7 · Riffs & Tonleitern", 8: "Stufe 8 · Neue Akkorde", 9: "Stufe 9 · Lieder begleiten",
-    10: "Stufe 10 · Fingerpicking",
+    10: "Stufe 10 · Fingerpicking", 12: "Special · Im Stil von Tool",
 }
 
 # ---------- bisherige 15 Lektionen (IDs bleiben, damit Fortschritt erhalten bleibt) ----------
@@ -290,6 +290,59 @@ PICKING = [
 ]
 
 
+# ---------- Special: Riffs im Stil von Tool (eigene Riffs, keine Song-Transkriptionen) ----------
+# Drop D (tiefe E-Saite auf D), ungerade Takte. meter = Gruppen in Achteln, Takte mit | getrennt, wiederholt sich zyklisch.
+# drums: rock | tribal | leicht  ·  tone: dist | clean  ·  pos = Lage der Greifhand (Bund des Zeigefingers)
+# atmo/intro: Prompts für Lyria (Vertex AI) und Sprechtexte für Chirp 3 HD, erzeugt mit tools/gen_tool_assets.py
+TOOL_STAGE = 12
+def _rep(s, n):
+    return " ".join([s] * n)
+TOOL = [
+ dict(id='t1', title='Tiefes D · 5/4', bpm=80, meter='2+2+2+2+2', drums='rock', tone='dist', pos=3,
+      seq=_rep('E0/0.5 E0/0.5 E3 E0/0.5 E0/0.5 E5 E3 E0/0.5 E0/0.5 E3 E0/0.5 E0/0.5 E6 E5/0.5 E3/0.5', 2) + ' E0/5',
+      tip='Erst stimmen: die tiefe E-Saite einen Ganzton runter auf D (Drop D). Fünf Schläge pro Takt statt vier: der Riff fühlt sich an, als käme er einen Schlag zu spät zurück. Zähl laut 1-2-3-4-5.',
+      atmo='beatless dark ambient drone in the key of D minor, tonal center D, low D pedal tone, deep sustained bass tone, slow evolving distorted guitar feedback swells, distant cavern reverb, ominous and hypnotic',
+      intro='Willkommen im Tool-Special. Stimm zuerst die tiefe E-Saite einen Ganzton runter auf D, das nennt man Drop D. Dieser Riff steht im Fünf-Viertel-Takt: Zähl eins, zwei, drei, vier, fünf und fang erst dann wieder vorne an.'),
+ dict(id='t2', title='Sieben Schritte · 7/8', bpm=90, meter='2+2+3', drums='rock', tone='dist', pos=3,
+      seq=_rep('E0/0.5 E0/0.5 E3/0.5 E0/0.5 E5/0.5 E3/0.5 E0/0.5 E0/0.5 E0/0.5 A0/0.5 E0/0.5 E6/0.5 E5/0.5 E3/0.5', 2) + ' E0/3.5',
+      tip='Sieben Achtel, gezählt als 1-2 · 1-2 · 1-2-3. Der lange Schritt kommt immer am Ende des Takts. Die Akzente liegen auf jeder „1“.',
+      atmo='beatless ambient drone in D minor, low droning bass, eerie metallic textures, reversed guitar swells, tense and mysterious, wide stereo reverb',
+      intro='Sieben Achtel. Zähl nicht bis vier, sondern so: eins zwei, eins zwei, eins zwei drei. Der lange Schritt kommt immer zum Schluss. Spiel die Töne erst im Warte-Modus, dann mit dem Schlagzeug im Takt.'),
+ dict(id='t3', title='Wechselbalg · 5/8 + 7/8', bpm=85, meter='3+2|2+2+3', drums='rock', tone='dist', pos=3,
+      seq=_rep('E0/0.5 E0/0.5 E5/0.5 E3/0.5 E0/0.5 E0/0.5 E0/0.5 E6/0.5 E5/0.5 E3/0.5 A3/0.5 E0/0.5', 3) + ' E0/2.5',
+      tip='Der Takt wechselt ständig: erst fünf Achtel (1-2-3 · 1-2), dann sieben (1-2 · 1-2 · 1-2-3). Zusammen zwölf Achtel: so wirkt der Riff gleichzeitig rund und verdreht.',
+      atmo='beatless dark ambient soundscape in D, low cello-like drone, tibetan singing bowls, distant metallic shimmer, slowly breathing, hypnotic',
+      intro='Jetzt wechselt der Takt: erst fünf Achtel, eins zwei drei, eins zwei. Dann sieben Achtel, eins zwei, eins zwei, eins zwei drei. Wenn du dich verzählst, hör auf die Snare: Sie kommt immer auf die letzte Gruppe.'),
+ dict(id='t4', title='Drei gegen Vier', bpm=90, meter='2+2+2+2', drums='rock', tone='dist', pos=3,
+      seq=' '.join(f'E0/0.5 E0/0.5 {x}/0.5' for x in ['E3', 'E5', 'E3', 'E6', 'E3', 'E5', 'A3', 'E6'] * 2) + ' E0/4',
+      tip='Das Schlagzeug spielt einen normalen 4/4-Takt, der Riff aber Dreier-Gruppen (D-D-hoch). Erst nach drei Takten treffen sich beide wieder auf der „1“. Nicht vom Schlagzeug mitziehen lassen!',
+      atmo='beatless brooding ambient drone in D, deep sub bass pedal tone, glassy harmonics, slowly pulsing pads, dark progressive atmosphere',
+      intro='Drei gegen vier. Das Schlagzeug läuft ganz normal im Vierer-Takt, dein Riff besteht aber aus Dreier-Gruppen: tief, tief, hoch. Erst nach drei Takten landen beide wieder zusammen auf der Eins. Bleib bei deinen Dreiern.'),
+ dict(id='t5', title='Spirale 3 · 5 · 8', bpm=80, meter='3|3+2|3+3+2', drums='tribal', tone='dist', pos=3,
+      seq=_rep('E0/0.5 E0/0.5 E3/0.5 E0/0.5 E0/0.5 E5/0.5 E3/0.5 E0/0.5 E0/0.5 E0/0.5 E6/0.5 E5/0.5 E3/0.5 E5/0.5 E6/0.5 A0/0.5', 2) + ' E0/1.5',
+      tip='Die Takte wachsen wie eine Spirale: 3, dann 5, dann 8 Achtel, jede Zahl die Summe der beiden davor (Fibonacci). Lies die Taktlinien auf dem Band mit.',
+      atmo='beatless mystical ambient drone in D, deep didgeridoo-like drone, spiraling shimmering overtones, distant chant-like pads without words, meditative and dark',
+      intro='Die Spirale. Die Takte wachsen: drei Achtel, dann fünf, dann acht. Jede Zahl ist die Summe der beiden davor, wie bei den Fibonacci-Zahlen. Achte auf die Taktstriche auf dem Laufband, sie zeigen dir, wann es von vorn losgeht.'),
+ dict(id='t6', title='Kriechender Tritonus · 6/4', bpm=70, meter='2+2+2+2+2+2', drums='rock', tone='dist', pos=5,
+      seq=_rep('E0 E0/0.5 E1/0.5 E0 E6/1.5 E5/1.5 E0 E0/0.5 E1/0.5 E0 A1 A0 E6', 2) + ' E0/6',
+      tip='D und Gis: der Tritonus, das „Teufelsintervall“. Langsam, schwer und bedrohlich spielen. Den Halbton D–Dis mit dem Zeigefinger, Gis im 6. Bund mit dem Mittelfinger.',
+      atmo='beatless sinister ambient drone in the key of D minor, tonal center D, low D pedal tone, low rumbling bass, dissonant tritone overtones, creaking metallic textures, distant thunder, menacing and slow',
+      intro='Der kriechende Tritonus. D und Gis liegen genau ein halbe Oktave auseinander, das klingt unruhig und bedrohlich. Spiel langsam und schwer, im Sechs-Viertel-Takt. Lass die langen Töne richtig stehen.'),
+ dict(id='t7', title='Glasklare Saiten · 6/8', bpm=70, meter='3+3', drums='leicht', tone='clean', pos=1,
+      seq='E0/0.5 D0/0.5 G2/0.5 H3/0.5 e0/0.5 H3/0.5 A1/0.5 D0/0.5 G2/0.5 H3/0.5 e0/0.5 H3/0.5 '
+          'A3/0.5 D0/0.5 G2/0.5 H3/0.5 e0/0.5 H3/0.5 A1/0.5 D0/0.5 G2/0.5 H1/0.5 e0/0.5 H1/0.5 '
+          'E0/0.5 D0/0.5 G2/0.5 H3/0.5 e0/0.5 H3/0.5 A1/0.5 D0/0.5 G2/0.5 H3/0.5 e0/0.5 H3/0.5 E0/3',
+      tip='Ein cleanes Intro in Drop D: Saite für Saite zupfen und alles ausklingen lassen. Der Bass wandert D – B – C – B, oben bleiben die leeren Saiten liegen.',
+      atmo='beatless serene but melancholic ambient soundscape in D, clean shimmering guitar harmonics far away, soft warm pads, gentle rain, spacious reverb',
+      intro='Glasklare Saiten. Jetzt ohne Verzerrung: ein ruhiges Intro im Sechs-Achtel-Takt, zwei Dreier-Gruppen pro Takt. Zupf Saite für Saite und lass alles ausklingen, die leeren Saiten oben bleiben wie ein Teppich liegen.'),
+ dict(id='t8', title='Trommelkreis · 9/8', bpm=85, meter='2+2+2+3', drums='tribal', tone='dist', pos=3,
+      seq=_rep('E0/0.5 E0/0.5 E0/0.5 E3/0.5 E0/0.5 E5/0.5 E0/0.5 E0/0.5 E6/0.5 E0/0.5 E0/0.5 E0/0.5 E3/0.5 E0/0.5 E5/0.5 E6/0.5 E5/0.5 E3/0.5', 2) + ' E0/4.5',
+      tip='Neun Achtel als 2-2-2-3, mit Stammes-Trommeln wie in einem Ritual. Die Anschlaghand bleibt locker und gleichmäßig, die tiefen Ds kurz abdämpfen (Handballen auf die Saiten am Steg).',
+      atmo='beatless ritual ambient drone in D, deep resonant gong swells, low throat-singing-like drone without words, dusty desert wind, primal and hypnotic',
+      intro='Der Trommelkreis. Neun Achtel: eins zwei, eins zwei, eins zwei, eins zwei drei. Die Toms spielen wie bei einem Ritual. Dämpf die tiefen Ds mit dem Handballen am Steg ab, dann klingt es knackig.'),
+]
+
+
 def build():
     L = [dict(x) for x in OLD]
     L += gen()
@@ -322,6 +375,14 @@ def build():
             raise ValueError("doppelte ID " + l["id"])
         seen.add(l["id"])
         validate(l)
+    for t in TOOL:
+        l = {k: v for k, v in t.items() if k not in ("atmo", "intro")}
+        l.update(stage=TOOL_STAGE, tuning="dropD", atmo=f"assets/tool/{t['id']}-atmo.mp3", voice=f"assets/tool/{t['id']}-intro.mp3")
+        if l["id"] in seen:
+            raise ValueError("doppelte ID " + l["id"])
+        seen.add(l["id"])
+        validate(l)
+        L.append(l)
     return L
 
 
@@ -343,8 +404,18 @@ def validate(l):
         if a.startswith("["):
             if not (a.endswith("]") and a[1:-1] in CHORDS):
                 raise ValueError(f"{l['id']}: Akkord {tok}")
-        elif not re.fullmatch(r"[EADGHe](\d|1[0-2])", a) or int(a[1:]) > 5:
+        elif not re.fullmatch(r"[EADGHe](\d|1[0-2])", a) or int(a[1:]) > (9 if l["stage"] == TOOL_STAGE else 5):
             raise ValueError(f"{l['id']}: Ton {tok} (erlaubt: Saite E A D G H e, Bund 0–5)")
+    if "meter" in l:
+        bars = [[int(g) for g in b.split("+")] for b in l["meter"].split("|")]
+        if not all(bars) or any(g < 1 or g > 4 for b in bars for g in b):
+            raise ValueError(f"{l['id']}: Takt {l['meter']}")
+        tot = round(sum(float(t.partition("/")[2] or 1) for t in toks) * 2, 6)   # in Achteln
+        pos, k = 0, 0
+        while pos < tot:
+            pos += sum(bars[k % len(bars)]); k += 1
+        if abs(pos - tot) > 1e-6:
+            raise ValueError(f"{l['id']}: Länge {tot} Achtel passt nicht auf den Takt {l['meter']} (Taktende bei {pos})")
 
 
 def main():
