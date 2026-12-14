@@ -1,6 +1,6 @@
 /* Offline-Cache für den Musik-Trainer. Version hochzählen, wenn sich App-Dateien ändern.
    Bilder und Stimmen des Abenteuers landen beim ersten Abruf im Cache (gespielte Kapitel gehen offline). */
-const V = 'gt-2026-12-11e';
+const V = 'gt-2026-12-14a';
 const CORE = ['./', 'index.html', 'gitarren-trainer.html', 'drum-trainer.html', 'manifest.webmanifest',
   'abenteuer.html', 'js/gt-data.js', 'js/gt-ki.js', 'js/gt-coach.js', 'js/gt-tool.js', 'js/gt-hoeren.js', 'js/abenteuer.js', 'js/epos-data.js', 'assets/spr/hanuman.png', 'assets/bg/kishkindha.webp', 'js/capture-worklet.js',
   'icons/icon-192.png', 'icons/icon-512.png'];

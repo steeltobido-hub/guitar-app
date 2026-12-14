@@ -248,6 +248,7 @@ body.focus.running #mode,body.focus.running #listen,body.focus.running #game{dis
   <div class="gauge"><div class="z"></div><div class="mid"></div><div class="nd" id="needle"></div></div>
   <div class="sub" id="tcent">Spiel eine leere Saite</div>
   <div class="strs" id="tstr"></div>
+  <div class="seg" id="tmode" style="justify-content:center;margin:8px 0"><button data-d="0">Standard (E)</button><button data-d="1">Drop D</button></div>
   <button class="b main" id="tmic">Mikro starten</button>
   <p class="note"><span id="tunenote">Standardstimmung: E A D G H e.</span> Grün in der Mitte = gestimmt. Links = zu tief (Wirbel spannen), rechts = zu hoch.</p>
 </div></section></main></div>
@@ -517,7 +518,7 @@ $('ovend').onclick=gameEnd;
 $('game').onclick=()=>{if(game)gameEnd();else gameStart()};
 
 /* ---------- Stimmgerät ---------- */
-const fh=[];const renderTstr=()=>{$('tstr').innerHTML=SN.map((n,i)=>`<span data-i="${i}" style="color:${SC[i]}">${n}</span>`).join('');$('tunenote').textContent=OPEN[0]===38?'Drop D (für das Tool-Special): D A D G H e. Nur die tiefe Saite einen Ganzton runter.':'Standardstimmung: E A D G H e.'};
+const fh=[];const renderTstr=()=>{$('tstr').innerHTML=SN.map((n,i)=>`<span data-i="${i}" style="color:${SC[i]}">${n}</span>`).join('');if($('tmode'))[...$('tmode').children].forEach(e=>e.classList.toggle('on',(+e.dataset.d===1)===(OPEN[0]===38)));$('tunenote').textContent=OPEN[0]===38?'Drop D (für das Tool-Special): D A D G H e. Nur die tiefe Saite einen Ganzton runter.':'Standardstimmung: E A D G H e.'};
 function tune(a){if(!a.pitch){return}fh.push(a.pitch.m);if(fh.length>7)fh.shift();const m=[...fh].sort((x,y)=>x-y)[fh.length>>1];
   let si=0;OPEN.forEach((o,i)=>{if(Math.abs(m-o)<Math.abs(m-OPEN[si]))si=i});const near=Math.abs(m-OPEN[si])<2.5,tg=near?OPEN[si]:Math.round(m),cents=Math.round((m-tg)*100);
   $('tnote').textContent=nameOf(tg);$('needle').style.left=(50+Math.max(-50,Math.min(50,cents)))+'%';
@@ -556,6 +557,7 @@ const msg=t=>$('msg').textContent=t;
 let meterBars=null;
 const fing=f=>{const p=LESSONS[cur].pos;return p?(f<p?1:Math.min(4,f-p+1)):Math.min(4,f)};
 const bus=()=>GTTOOL.backing(ac,master,S.tvol??0.8);
+$('tmode').onclick=e=>{const d=e.target.closest('button');if(d){fh.length=0;setTuning(d.dataset.d==='1')}};
 function setTuning(drop){const was=OPEN[0]===38;OPEN[0]=drop?38:40;SN[0]=drop?'D':'E';renderTstr();
   if(was!==drop&&$('msg'))setTimeout(()=>msg(drop?'🎸 Drop D: tiefe E-Saite einen Ganzton runter auf D stimmen (Stimmgerät ist umgestellt).':'🎸 Wieder Standardstimmung: tiefe Saite zurück auf E.'),0)}
 function renderTool(){const l=LESSONS[cur],box=$('toolbox');if(!l.meter||!window.GTTOOL){box.hidden=true;box.innerHTML='';if(window.GTTOOL)GTTOOL.voiceStop();return}box.hidden=false;
