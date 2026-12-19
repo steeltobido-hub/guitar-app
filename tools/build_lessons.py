@@ -48,14 +48,18 @@ CHORDS = {
     "F":    ([-1, -1, 3, 2, 1, 1], [-1, -1, 3, 2, 1, 1], "Kleines F: Zeigefinger (1) liegt flach über H und e im 1. Bund, Mittel (2) G 2. Bund, Ring (3) D 3. Bund."),
     "Hm":   ([-1, 2, 4, 4, 3, 2], [-1, 1, 3, 4, 2, 1], "Barré: Zeigefinger (1) flach über A bis e im 2. Bund, Mittel (2) H 3., Ring (3) D 4., kleiner Finger (4) G 4. Bund."),
     "Fbarre": ([1, 3, 3, 2, 1, 1], [1, 3, 4, 2, 1, 1], "Großes F (Barré): Zeigefinger flach über alle Saiten im 1. Bund, darauf die E-Form mit Mittel, Ring, kleinem Finger."),
+    "Em7w": ([0, 2, 2, 0, 3, 3], [0, 1, 2, 0, 3, 4], "Em7 mit Anker: Zeige (1) A und Mittel (2) D im 2. Bund, Ring (3) H und kleiner Finger (4) e im 3. Bund. Ring und kleiner Finger bleiben bei den nächsten Griffen liegen."),
+    "Gw":   ([3, 2, 0, 0, 3, 3], [2, 1, 0, 0, 3, 4], "G mit Anker: Mittel (2) tiefe E 3. Bund, Zeige (1) A 2. Bund, Ring (3) H und kleiner Finger (4) e im 3. Bund."),
+    "Cadd9w": ([-1, 3, 2, 0, 3, 3], [-1, 2, 1, 0, 3, 4], "Cadd9 mit Anker: Mittel (2) A 3. Bund, Zeige (1) D 2. Bund, Ring (3) H und kleiner Finger (4) e im 3. Bund."),
+    "A7sus4": ([-1, 0, 2, 0, 3, 3], [-1, 0, 2, 0, 3, 4], "Mittel (2) D 2. Bund, Ring (3) H und kleiner Finger (4) e im 3. Bund. Ab der A-Saite anschlagen."),
 }
-CHORD_LABEL = {"Fbarre": "F"}          # Anzeige-Name ≠ Schlüssel
+CHORD_LABEL = {"Fbarre": "F", "Em7w": "Em7", "Gw": "G", "Cadd9w": "Cadd9"}          # Anzeige-Name ≠ Schlüssel
 
 STAGES = {
     1: "Stufe 1 · Leersaiten", 2: "Stufe 2 · Erste Töne", 3: "Stufe 3 · Melodien",
     4: "Stufe 4 · Erste Akkorde", 5: "Stufe 5 · Akkordwechsel", 6: "Stufe 6 · Rhythmus",
     7: "Stufe 7 · Riffs & Tonleitern", 8: "Stufe 8 · Neue Akkorde", 9: "Stufe 9 · Lieder begleiten",
-    10: "Stufe 10 · Fingerpicking", 12: "Special · Im Stil von Tool",
+    10: "Stufe 10 · Fingerpicking", 12: "Special · Im Stil von Tool", 13: "Songs mit Band",
 }
 
 # ---------- bisherige 15 Lektionen (IDs bleiben, damit Fortschritt erhalten bleibt) ----------
@@ -343,6 +347,103 @@ TOOL = [
 ]
 
 
+# ---------- Songs mit Band (Stufe 13) ----------
+# Nur die Akkordfolgen bekannter Songs: Akkordfolgen sind urheberrechtlich nicht geschützt. Keine Melodien, Texte, Riffs
+# oder Aufnahmen; die Band (Schlagzeug, Bass, Keys, Chor) erzeugt der Browser selbst (js/gt-band.js).
+# Eine gesungene Melodiestimme (sing) gibt es nur bei gemeinfreien Liedern.
+# style: rock | pop | ballad | grunge | country | shuffle | waltz  ·  keys: organ | piano | pad  ·  bpb: Schläge pro Takt
+SONG_STAGE = 13
+
+
+def P(*parts):
+    """("G:2 D:2 Am7:4", n) … -> Lektions-Sequenz; Akkord:Schläge, Abschnitt n-mal."""
+    out = []
+    for part in parts:
+        spec, n = part if isinstance(part, tuple) else (part, 1)
+        for _ in range(n):
+            for tok in spec.split():
+                c, _, b = tok.partition(":")
+                out.append(f"[{c}]/{b or 4}")
+    return " ".join(out)
+
+
+def sing(spec, pickup=0):
+    """'G4/1 -/1 …' (Ton/Schläge, - = Pause) -> [[Start, Dauer, MIDI], …], Start bei -pickup (Auftakt im Einzähler)."""
+    out, t = [], -pickup
+    for tok in spec.split():
+        n, _, d = tok.partition("/")
+        d = float(d or 1)
+        if n != "-":
+            out.append([round(t, 4), d, note_midi(n)])
+        t += d
+    return out, round(t, 4)
+
+
+SAINTS_MEL = ("D5/4 -/1 G4 H4 C5 D5/4 -/1 G4 H4 C5 D5/2 H4/2 G4/2 H4/2 A4/4 -/1 H4 H4 A4 "
+              "G4/3 G4 H4 D5/2 D5 C5/4 -/1 G4 H4 C5 D5/2 H4/2 G4/2 A4/2 G4/4")
+GRACE_MEL = ("G4/2 H4/0.5 G4/0.5 H4/2 A4 G4/2 E4 D4/2 D4 G4/2 H4/0.5 G4/0.5 H4/2 A4 D5/5 H4 "
+             "D5/2 H4/0.5 G4/0.5 H4/2 A4 G4/2 E4 D4/2 D4 G4/2 H4/0.5 G4/0.5 H4/2 A4 G4/3")
+
+BAND = [
+ dict(id='song_zombie', title='Zombie', artist='The Cranberries', bpm=84, strum='D-DU-UDU', style='grunge', keys='pad',
+      seq=P(("Em C G D", 6), "Em:4"),
+      tip='Vier Akkorde, je ein Takt, immer im Kreis: Em, C, G, D. Kräftig anschlagen, die Band spielt laut mit. Im Original klingen leicht andere Griffe (Cmaj7, D/F#), die Folge ist dieselbe.'),
+ dict(id='song_knockin', title="Knockin' on Heaven's Door", artist='Bob Dylan', bpm=68, strum='D-DU-UDU', style='ballad', keys='organ',
+      seq=P(("G:2 D:2 Am7:4 G:2 D:2 C:4", 4), "G:4"),
+      tip='G und D je einen halben Takt, dann Am7 (oder Am) einen ganzen. Zweite Zeile: G, D, C. Der Klassiker für die ersten Wochen: langsam, und der Chor trägt dich.'),
+ dict(id='song_whatsup', title="What's Up", artist='4 Non Blondes', bpm=96, strum='D-DU-UDU', style='pop', keys='organ',
+      seq=P(("G Am C G", 6), "G:4"),
+      tip='G, Am, C, G, ein Akkord pro Takt, das ganze Lied lang. Im Original einen Ganzton höher (A, Hm, D, A), die Griffe hier sind leichter.'),
+ dict(id='song_boulevard', title='Boulevard of Broken Dreams', artist='Green Day', bpm=84, strum='DUDUDUDU', style='rock', keys='pad',
+      seq=P(("Em G D A", 4), ("C G D Em", 2), ("Em G D A", 2), "Em:4"),
+      tip='Strophe: Em, G, D, A. Refrain: C, G, D, Em. Gleichmäßige Achtel, locker aus dem Handgelenk. Im Original mit Powerchords, offene Akkorde klingen aber genauso passend.'),
+ dict(id='song_riptide', title='Riptide', artist='Vance Joy', bpm=100, strum='D-DU-UDU', style='pop', keys='piano',
+      seq=P(("Am G C:8", 6), "Am:4"),
+      tip='Am, G, dann C für zwei Takte. Im Original eine Ukulele, auf der Gitarre klingt es genauso gut. Der schnelle Wechsel Am → G → C ist ein super Training.'),
+ dict(id='song_standbyme', title='Stand By Me', artist='Ben E. King', bpm=100, strum='D-DU-UDU', style='pop', keys='pad',
+      seq=P(("G:8 Em:8 C D G:8", 3), "G:4"),
+      tip='G, Em, C, D, G: die berühmteste Akkordfolge der 50er. Im Original in A, hier in G mit leichten Griffen. Bei C und D wird es schnell, da je ein Takt.'),
+ dict(id='song_countryroads', title='Take Me Home, Country Roads', artist='John Denver', bpm=82, strum='D-DU-UDU', style='country', keys='piano',
+      seq=P(("G Em D C G", 2), ("G D Em C G D C G", 2), "G:4"),
+      tip='Strophe: G, Em, D, C, G. Refrain: G, D, Em, C, G, D, C, G. Das Lagerfeuer-Lied schlechthin, hier mit Country-Schlagzeug.'),
+ dict(id='song_goodriddance', title='Good Riddance (Time of Your Life)', artist='Green Day', bpm=95, strum='D-DU-UDU', style='ballad', keys='pad',
+      seq=P(("G G C D", 3), ("Em D C G", 2), ("G G C D", 1), "G:4"),
+      tip='Strophe: G, G, C, D. Refrain: Em, D, C, G. Im Original ganz allein mit Akustikgitarre und Streichern, die Streicher spielen hier mit.'),
+ dict(id='song_alabama', title='Sweet Home Alabama', artist='Lynyrd Skynyrd', bpm=96, strum='D-DU-UDU', style='rock', keys='piano',
+      seq=P(("D:2 Cadd9:2 G:4", 8), "D:4"),
+      tip='D und Cadd9 je einen halben Takt, dann G einen ganzen. Diese Folge läuft durch das ganze Lied. Der berühmte Riff steckt in genau diesen Griffen, die Akkorde reichen für den Anfang.'),
+ dict(id='song_heyjoe', title='Hey Joe', artist='Jimi Hendrix', bpm=80, strum='D-D-D-D-', style='rock', keys='organ',
+      seq=P(("C:2 G:2 D:2 A:2 E:8", 4), "E:4"),
+      tip='C, G, D, A je zwei Schläge, dann E zwei Takte lang. Die Folge wandert im Quintenzirkel rückwärts, darum klingt sie so unausweichlich.'),
+ dict(id='song_badmoon', title='Bad Moon Rising', artist='Creedence Clearwater Revival', bpm=120, strum='D-DU-UDU', style='country', keys='piano',
+      seq=P(("D A:2 G:2 D:8", 3), ("G:8 D:8 A:4 G:4 D:8", 1), ("D A:2 G:2 D:8", 1), "D:4"),
+      tip='Strophe: D, dann A und G je einen halben Takt, wieder D. Refrain: G, D, A, G, D. Schnell und fröhlich; zum Üben erst 90 BPM.'),
+ dict(id='song_browneyed', title='Brown Eyed Girl', artist='Van Morrison', bpm=130, strum='D-DU-UDU', style='pop', keys='organ',
+      seq=P(("G C G D", 6), "G:4"),
+      tip='G, C, G, D, ein Akkord pro Takt. Flott und gut gelaunt. Wenn der Wechsel zu C hakt: 100 BPM und hochsteigern.'),
+ dict(id='song_wishyouwerehere', title='Wish You Were Here', artist='Pink Floyd', bpm=62, strum='D-DU-UDU', style='ballad', keys='piano',
+      seq=P(("Em G Em G Em A Em A G", 1), ("C D Am G D C Am G", 2), "G:4"),
+      tip='Zuerst das Intro: Em, G, Em, G, Em, A, Em, A, G. Dann die Strophe: C, D, Am, G, D, C, Am, G. Ruhig, viel Platz zum Umgreifen.'),
+ dict(id='song_wonderwall', title='Wonderwall', artist='Oasis', bpm=84, strum='D-DU-UDU', style='pop', keys='pad',
+      seq=P(("Em7w Gw Dsus4 A7sus4", 2), ("Cadd9w Dsus4 Em7w:8", 2), ("Cadd9w Em7w Gw Em7w", 2), "Em7w:4"),
+      tip='Der Trick: Ring- und kleiner Finger bleiben auf H und e im 3. Bund liegen, nur Zeige- und Mittelfinger wandern. Strophe: Em7, G, Dsus4, A7sus4. Im Original mit Kapodaster im 2. Bund.'),
+ dict(id='song_letitbe', title='Let It Be', artist='The Beatles', bpm=70, strum='D-D-D-D-', style='ballad', keys='piano',
+      seq=P(("C:2 G:2 Am:2 F:2 C:2 G:2 F:2 C:2", 2), ("Am:2 G:2 F:2 C:2 C:2 G:2 F:2 C:2", 2), "C:4"),
+      tip='C, G, Am, F je zwei Schläge, dann C, G, F, C. Refrain: Am, G, F, C. Mit dem kleinen F (Zeigefinger über H und e). Das Klavier spielt mit wie im Original.'),
+ dict(id='song_saints', title='When the Saints Go Marching In (mit Gesang)', artist='Traditional', bpm=100, strum='D-DUD-DU', style='shuffle', keys='piano',
+      seq=P(("G G G G G G D7 D7 G G7 C C G D7 G G", 2)),
+      sing=("G4 H4 C5 " + SAINTS_MEL + " -/1 G4 H4 C5 " + SAINTS_MEL + " -/4", 3),
+      tip='Gemeinfrei, darum singt hier eine Melodiestimme mit. G, D7, G7 und C im Shuffle-Rhythmus. Die Stimme setzt schon im Einzähler mit „Oh when the …“ ein.'),
+ dict(id='song_grace', title='Amazing Grace (mit Gesang)', artist='Traditional', bpm=72, strum='D-DUDU', style='waltz', keys='organ', bpb=3,
+      seq=P(("G:3 G:3 C:3 G:3 G:3 G:3 D:3 D:3 G:3 G:3 C:3 G:3 G:3 D:3 G:3 G:3", 2)),
+      sing=("D4 " + GRACE_MEL + " -/2 D4 " + GRACE_MEL + " -/3", 1),
+      tip='Gemeinfrei, mit Melodiestimme und Orgel. Dreivierteltakt: ↓ · ↓↑ ↓↑, ein Akkord pro Takt. Zähl „1-2-3“.'),
+ dict(id='song_risingsun', title='House of the Rising Sun', artist='Traditional', bpm=80, strum='D-DUDU', style='waltz', keys='organ', bpb=3,
+      seq=P(("Am:3 C:3 D:3 F:3 Am:3 C:3 E:3 E:3 Am:3 C:3 D:3 F:3 Am:3 E:3 Am:3 E:3", 3), "Am:3"),
+      tip='Traditional, mit Orgel im Stil der 60er. Am, C, D, F, Am, C, E, E: ein Akkord pro Takt im Dreiertakt. Mit dem kleinen F.'),
+]
+
+
 def build():
     L = [dict(x) for x in OLD]
     L += gen()
@@ -382,6 +483,24 @@ def build():
             raise ValueError("doppelte ID " + l["id"])
         seen.add(l["id"])
         validate(l)
+        L.append(l)
+    for b in BAND:
+        l = {k: v for k, v in b.items() if k not in ("style", "keys", "bpb", "sing", "artist")}
+        bpb = b.get("bpb", 4)
+        l.update(stage=SONG_STAGE, artist=b["artist"], band=dict(style=b["style"], keys=b["keys"], bpb=bpb))
+        if "sing" in b:
+            mel, end = sing(*b["sing"])
+            tot = sum(float(t.partition("/")[2] or 1) for t in l["seq"].split())
+            if abs(end - tot) > 1e-6:
+                raise ValueError(f"{l['id']}: Melodie endet bei {end}, Lied bei {tot}")
+            l["band"]["sing"] = mel
+        if l["id"] in seen:
+            raise ValueError("doppelte ID " + l["id"])
+        seen.add(l["id"])
+        validate(l)
+        tot = sum(float(t.partition("/")[2] or 1) for t in l["seq"].split())
+        if abs(tot / bpb - round(tot / bpb)) > 1e-6:
+            raise ValueError(f"{l['id']}: {tot} Schläge sind keine ganzen {bpb}er-Takte")
         L.append(l)
     return L
 

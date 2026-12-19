@@ -18,6 +18,10 @@ Gitarren- und Drum-Trainer im Browser: https://steeltobido-hub.github.io/guitar-
   Gitarre. Zehn Kapitel, eines pro Stufe (Kishkindha, Sprung über das Meer, Lanka, Ashoka-Hain, Lanka brennt,
   Ram Setu, Kumbhakarna, Heilkräuter, Ravana, Heimkehr nach Ayodhya). Töne zünden Lampen und bauen Brücken,
   Akkorde brechen Schilde, Endgegner greifen im Takt an. Mit Sprechern; die Übungszeit zählt beim Lehrer mit.
+- **Songs mit Band** (Reiter „🎸 Songs“, 18 Songs): Akkordfolgen bekannter Einsteiger-Songs (Zombie, Knockin' on Heaven's Door,
+  Wonderwall, Wish You Were Here, Let It Be, Stand By Me …) mit Begleitband aus dem Browser (`js/gt-band.js`): Schlagzeug,
+  Bass, Orgel/Klavier/Streicher, Chor, bei gemeinfreien Liedern zusätzlich eine Melodiestimme. **Jam** = Band läuft endlos,
+  **Im Takt** = Einzähler, einsteigen, Bewertung. Ohne Kopfhörer spielen beim Bewerten nur Schlagzeug und Bass.
 - Installierbar als App (PWA), funktioniert offline.
 
 ## Entwickeln
@@ -37,4 +41,5 @@ Nach Änderungen an App-Dateien die Cache-Version in `sw.js` hochzählen.
 
 - Basic-Pitch-Modell: © Spotify AB, Apache-2.0 (`model/basic-pitch/LICENSE`)
 - TensorFlow.js: © Google LLC, Apache-2.0 (`vendor/tfjs/LICENSE`)
+- Songs mit Band: nur die Akkordfolgen (nicht schutzfähig), keine Melodien, Texte, Riffs oder Aufnahmen; Gesang nur bei gemeinfreien Liedern
 - Lieder in Stufe 3/9: gemeinfrei (Volkslieder, Traditionals, Happy Birthday seit 2017 gemeinfrei)
